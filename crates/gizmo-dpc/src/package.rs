@@ -7,11 +7,12 @@
 //!
 //! A network (`dpc/network@1`) is the simulator's network (inputs, compartments, synapses) plus
 //! `lane_keys`, the drawing's key for each timeline lane, and `features`, what readers may drag.
-//! Its editor is the network editor ([`NETWORK_EDITOR`]).
+//! Its editor is the network editor ([`NETWORK_EDITOR`]); with feature `editor` it comes with the
+//! package, so a Studio built with it serves the editor itself.
 
 use gizmo_components::{KeyedSvg, NavBar, SvgView, timeline};
 use gizmo_core::Gizmo;
-use gizmo_package::{Block, Issue, Package};
+use gizmo_package::{Block, Component, Editor, Issue, Package};
 use serde_json::json;
 
 use crate::DpcSvgGizmo;
@@ -19,41 +20,88 @@ use crate::DpcSvgGizmo;
 /// The type of a network block.
 pub const NETWORK: &str = "dpc/network@1";
 
-/// The network editor (this repository's `editors/network/`, published with its Pages).
-pub const NETWORK_EDITOR: &str = "https://jleugeri.github.io/dpc-gizmos/editors/network/";
+/// The network editor (this repository's `editors/network/`), with its files (feature `editor`).
+pub const NETWORK_EDITOR: Editor = Editor {
+    id: "dpc-network",
+    label: "Network (dpc)",
+    types: &[NETWORK],
+    entry: "index.html",
+    files: NETWORK_EDITOR_FILES,
+};
+
+#[cfg(feature = "editor")]
+const NETWORK_EDITOR_FILES: &[(&str, &[u8])] = &[
+    (
+        "index.html",
+        include_bytes!("../../../editors/network/index.html"),
+    ),
+    (
+        "frame.js",
+        include_bytes!("../../../editors/network/frame.js"),
+    ),
+    (
+        "network.js",
+        include_bytes!("../../../editors/network/network.js"),
+    ),
+    (
+        "network.css",
+        include_bytes!("../../../editors/network/network.css"),
+    ),
+    (
+        "protocol.js",
+        include_bytes!("../../../editors/network/protocol.js"),
+    ),
+    ("ui.js", include_bytes!("../../../editors/network/ui.js")),
+];
+#[cfg(not(feature = "editor"))]
+const NETWORK_EDITOR_FILES: &[(&str, &[u8])] = &[];
+
+/// The network editor as a component (no blocks; it only brings the editor).
+struct NetworkEditor;
+
+impl Component for NetworkEditor {
+    fn editors(&self) -> Vec<Editor> {
+        if NETWORK_EDITOR.files.is_empty() {
+            Vec::new()
+        } else {
+            vec![NETWORK_EDITOR]
+        }
+    }
+}
 
 /// `dpc-svg`: a dendritic-plateau network, simulated and drawn: the neuron (keyed SVG) next to a
 /// timeline of its spikes and plateaus.
 pub fn svg_package() -> Package {
-    Package::new("dpc-svg", "Dendritic plateau network", env!("CARGO_PKG_VERSION"))
-        .block(
-            Block::opaque("/network", NETWORK, "Network")
-                .main()
-                .suggest_editor(NETWORK_EDITOR),
-        )
-        .component(SvgView::new("schema").label("Neuron"))
-        .view(timeline("activity").labelled("Spikes and plateaus"))
-        .component(NavBar::new("nav"))
-        .check(|inst, issues| {
-            if let Some(net) = inst.get("/network")
-                && let Err(e) = DpcSvgGizmo::new().load_config(&net.to_string())
-            {
-                issues.push(Issue::error("/network", e));
-            }
-        })
-        .with_demo(&demo().to_string())
-        .engine(|inst| {
-            let net = inst
-                .get("/network")
-                .ok_or_else(|| vec![Issue::error("/network", "missing")])?;
-            let drawing: KeyedSvg = inst.typed("/views/schema")?;
-            let mut g = DpcSvgGizmo::new();
-            g.load_config(&net.to_string())
-                .map_err(|e| vec![Issue::error("/network", e)])?;
-            g.configure_view("schema", &drawing.keyframes.to_string())
-                .map_err(|e| vec![Issue::error("/views/schema/keyframes", e)])?;
-            Ok(Box::new(g) as Box<dyn Gizmo>)
-        })
+    Package::new(
+        "dpc-svg",
+        "Dendritic plateau network",
+        env!("CARGO_PKG_VERSION"),
+    )
+    .block(Block::opaque("/network", NETWORK, "Network").main())
+    .component(NetworkEditor)
+    .component(SvgView::new("schema").label("Neuron"))
+    .view(timeline("activity").labelled("Spikes and plateaus"))
+    .component(NavBar::new("nav"))
+    .check(|inst, issues| {
+        if let Some(net) = inst.get("/network")
+            && let Err(e) = DpcSvgGizmo::new().load_config(&net.to_string())
+        {
+            issues.push(Issue::error("/network", e));
+        }
+    })
+    .with_demo(&demo().to_string())
+    .engine(|inst| {
+        let net = inst
+            .get("/network")
+            .ok_or_else(|| vec![Issue::error("/network", "missing")])?;
+        let drawing: KeyedSvg = inst.typed("/views/schema")?;
+        let mut g = DpcSvgGizmo::new();
+        g.load_config(&net.to_string())
+            .map_err(|e| vec![Issue::error("/network", e)])?;
+        g.configure_view("schema", &drawing.keyframes.to_string())
+            .map_err(|e| vec![Issue::error("/views/schema/keyframes", e)])?;
+        Ok(Box::new(g) as Box<dyn Gizmo>)
+    })
 }
 
 /// Sequence A → B on a one-segment neuron.
@@ -121,6 +169,10 @@ mod tests {
         let p = super::svg_package();
         let mut inst = p.demo().unwrap();
         inst.set("/network/nodes", serde_json::json!(3)).unwrap();
-        assert!(p.validate(&inst).iter().any(|i| i.is_error() && i.at == "/network"));
+        assert!(
+            p.validate(&inst)
+                .iter()
+                .any(|i| i.is_error() && i.at == "/network")
+        );
     }
 }

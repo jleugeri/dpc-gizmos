@@ -14,7 +14,7 @@ from this repository.
 | :--- | :--- |
 | `/` (Cargo.toml, `src/`, `instances/`) | A gizmo project: the package `dpc-svg` (its module, and its own `gizmo` in `src/bin/gizmo.rs`) and the blog's four figures (`dpc-sequence1/2`, `dpc-coincidence1/2`). |
 | `crates/gizmo-dpc` | The simulator: `DpcSvgGizmo` (pure SVG: neuron drawing + timeline), `DpcGizmo` (WebGPU explorer, feature `gpu`), and the packages (feature `package`): `dpc-svg`, whose `/network` block is a `dpc/network@1`, and `dpc` (the explorer). |
-| `editors/network/` | The network editor for `dpc/network@1` blocks: a page Studio opens in a frame (editor protocol v1). Published with the repository's Pages (`.github/workflows/pages.yml`); the package suggests it to Studio. |
+| `editors/network/` | The network editor for `dpc/network@1` blocks: a page Studio opens in a frame (editor protocol v1). `gizmo-dpc`'s feature `editor` embeds it, so a Studio built with it (gizmos' `studio/`) serves it itself; it is not hosted on its own. |
 | `explorer/` | Second gizmo project: the WebGPU explorer (package `dpc`). |
 | `assets/` | Network presets, neuron drawings and keyframes (the demo instance uses `dpc-sequence1`). |
 | `scripts/` | `publish-blog.sh` (bundle into the blog). |
