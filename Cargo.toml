@@ -1,0 +1,60 @@
+# dpc-gizmos: Dendritic Plateau Computation (DPC) as gizmos.
+#
+# The repository root is a gizmo project (`instances/`, engine `dpc-svg`): `gizmo dev .`,
+# `gizmo studio .`, `gizmo bundle .` (gizmos' `gizmo` includes the dpc plugins from `crates/`).
+# The root package is that engine's WASM module;
+# the simulator and its Studio tab live in `crates/`. `explorer/` is a second project for the
+# WebGPU explorer (kept apart so the svg engine stays free of wgpu).
+
+[package]
+name = "dpc-gizmos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The dpc-svg engine as a gizmo WASM module"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+gizmo-dpc = { path = "crates/gizmo-dpc", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+gizmo-core = { workspace = true, features = ["wasm"] }
+wasm-bindgen.workspace = true
+wasm-bindgen-futures = "0.4"
+web-sys = { workspace = true, features = ["HtmlCanvasElement"] }
+
+[workspace]
+resolver = "2"
+members = [".", "crates/gizmo-dpc", "crates/gizmo-dpc-studio"]
+exclude = ["explorer"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Johannes Leugering"]
+
+[workspace.dependencies]
+# gizmos crates, by git. gizmos depends on gizmo-dpc and gizmo-dpc-studio in turn (its `gizmo` and
+# hosted Studio include them) and patches these back to its own.
+gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false }
+gizmo-keyframes = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-plugin = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-timeline = { git = "https://github.com/jleugeri/gizmos" }
+bytemuck = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wasm-bindgen = "0.2"
+web-sys = "0.3"
+wgpu = { version = "30", default-features = false, features = ["webgpu", "wgsl"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

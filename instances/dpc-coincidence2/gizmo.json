@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "engine": {
+    "id": "dpc-svg",
+    "wasm": "../../engines/dpc-svg/pkg/dpc_svg.js"
+  },
+  "caption": "Apical plateau potential: coincident inputs on segment A trigger a long-lasting plateau that primes the soma without causing a somatic spike on its own.",
+  "panel_columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
+  "views": {
+    "schema": {
+      "kind": "svg",
+      "aspect_ratio": "220 / 215"
+    },
+    "activity": {
+      "kind": "timeline",
+      "aspect_ratio": "540 / 215"
+    },
+    "nav": {
+      "kind": "nav",
+      "items": [
+        "pause",
+        "reset",
+        "plateau_ms"
+      ]
+    }
+  }
+}
