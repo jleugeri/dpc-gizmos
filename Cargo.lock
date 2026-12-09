@@ -149,6 +149,7 @@ dependencies = [
 [[package]]
 name = "gizmo-core"
 version = "0.4.0"
+source = "git+https://github.com/jleugeri/gizmos#5cd80dc14b3a993bc48a862876e2a632ae634018"
 dependencies = [
  "bytemuck",
  "js-sys",
@@ -185,6 +186,7 @@ dependencies = [
 [[package]]
 name = "gizmo-keyframes"
 version = "0.4.0"
+source = "git+https://github.com/jleugeri/gizmos#5cd80dc14b3a993bc48a862876e2a632ae634018"
 dependencies = [
  "serde",
  "serde_json",
@@ -193,7 +195,9 @@ dependencies = [
 [[package]]
 name = "gizmo-plugin"
 version = "0.4.0"
+source = "git+https://github.com/jleugeri/gizmos#5cd80dc14b3a993bc48a862876e2a632ae634018"
 dependencies = [
+ "gizmo-core",
  "serde",
  "serde_json",
 ]
@@ -201,6 +205,7 @@ dependencies = [
 [[package]]
 name = "gizmo-timeline"
 version = "0.4.0"
+source = "git+https://github.com/jleugeri/gizmos#5cd80dc14b3a993bc48a862876e2a632ae634018"
 dependencies = [
  "serde",
  "serde_json",
@@ -830,35 +835,3 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
-
-[[patch.unused]]
-name = "gizmo-author"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-cli"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-player"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-player-studio"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-plot"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-studio"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "gizmo-views-studio"
-version = "0.4.0"
-
-[[patch.unused]]
-name = "site-wasm"
-version = "0.4.0"
