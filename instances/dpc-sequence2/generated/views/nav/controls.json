@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "id": "reverse",
+      "kind": "action",
+      "label": "Reverse Order"
+    },
+    {
+      "id": "pause",
+      "kind": "action",
+      "label": "Pause"
+    },
+    {
+      "id": "reset",
+      "kind": "action",
+      "label": "Reset"
+    },
+    {
+      "id": "time_warp",
+      "kind": "input",
+      "label": "Time warp"
+    },
+    {
+      "id": "plateau_ms",
+      "kind": "input",
+      "label": "Plateau"
+    }
+  ]
+}

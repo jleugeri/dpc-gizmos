@@ -1,33 +1,31 @@
 # dpc-gizmos: Dendritic Plateau Computation (DPC) as gizmos.
 #
-# The repository root is a gizmo project (`instances/`, engine `dpc-svg`): `gizmo dev .`,
-# `gizmo studio .`, `gizmo bundle .` (gizmos' `gizmo` includes the dpc plugins from `crates/`).
-# The root package is that engine's WASM module;
-# the simulator and its Studio tab live in `crates/`. `explorer/` is a second project for the
-# WebGPU explorer (kept apart so the svg engine stays free of wgpu).
+# The repository root is a gizmo project: the package `dpc-svg` (src/lib.rs, from
+# crates/gizmo-dpc) and its instances (`instances/`). Its own `gizmo` (src/bin/gizmo.rs) runs
+# `gizmo validate`, `generate`, `new`, `dev` and `bundle` with it. `explorer/` is a second project
+# for the WebGPU explorer (package `dpc`), kept apart so the svg package stays free of wgpu. The
+# network editor (`editors/network/`) is a static page, published with the repository's Pages.
 
 [package]
 name = "dpc-gizmos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "The dpc-svg engine as a gizmo WASM module"
+description = "The dpc-svg gizmo package: its WASM module and its own `gizmo`"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gizmo-dpc = { path = "crates/gizmo-dpc", default-features = false }
+gizmo-dpc = { path = "crates/gizmo-dpc", default-features = false, features = ["package"] }
+gizmo-package.workspace = true
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-gizmo-core = { workspace = true, features = ["wasm"] }
-wasm-bindgen.workspace = true
-wasm-bindgen-futures = "0.4"
-web-sys = { workspace = true, features = ["HtmlCanvasElement"] }
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+gizmo-cli.workspace = true
 
 [workspace]
 resolver = "2"
-members = [".", "crates/gizmo-dpc", "crates/gizmo-dpc-studio"]
+members = [".", "crates/gizmo-dpc"]
 exclude = ["explorer"]
 
 [workspace.package]
@@ -37,11 +35,13 @@ license = "MIT"
 authors = ["Johannes Leugering"]
 
 [workspace.dependencies]
-# gizmos crates, by git. gizmos depends on gizmo-dpc and gizmo-dpc-studio in turn (its `gizmo` and
-# hosted Studio include them) and patches these back to its own.
+# gizmos crates, by git. gizmos' Studio depends on gizmo-dpc in turn and patches these back to its
+# own checkout. (Working on both side by side: patch them to it in a local .cargo/config.toml.)
+gizmo-cli = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-components = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false }
 gizmo-keyframes = { git = "https://github.com/jleugeri/gizmos" }
-gizmo-plugin = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-package = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-timeline = { git = "https://github.com/jleugeri/gizmos" }
 bytemuck = { version = "1", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }

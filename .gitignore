@@ -3,3 +3,6 @@
 /explorer/target/
 /explorer/.gizmo-preview-pkg/
 .DS_Store
+
+# A local gizmos checkout to build against (see .cargo/config.toml).
+/.cargo/

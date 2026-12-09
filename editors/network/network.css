@@ -1,0 +1,91 @@
+/* The network editor (rules from gizmos' Studio stylesheet). */
+:root {
+  --gizmo-bg: #ffffff;
+  --gizmo-surface: #f8fafc;
+  --gizmo-stage-bg: #0f172a;
+  --gizmo-border: #d8dee9;
+  --gizmo-text: #1e293b;
+  --gizmo-muted: #64748b;
+  --gizmo-accent: #2563eb;
+  --gizmo-grid: rgba(255, 255, 255, 0.16);
+  --gizmo-axis: rgba(255, 255, 255, 0.42);
+  --gizmo-tick: #f1f5f9;
+  --gizmo-label-halo: rgba(15, 23, 42, 0.85);
+  --gizmo-radius: 8px;
+  --gizmo-font: inherit;
+  --gizmo-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.studio-btn-row {
+  display: flex;
+  gap: 4px;
+}
+.studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--gizmo-muted);
+}
+.studio-hint {
+  font-size: 12px;
+  color: var(--gizmo-muted);
+}
+.studio-table {
+  display: grid;
+  gap: 3px 4px;
+  align-items: center;
+  font-size: 12px;
+}
+.studio-table button {
+  padding: 1px 6px !important;
+}
+.studio-th {
+  font-size: 11px;
+  color: var(--gizmo-muted);
+  white-space: nowrap;
+}
+.studio-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.studio-sub > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.studio-row3 {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.7fr;
+  gap: 6px;
+}
+.studio-row3 input {
+  min-width: 0;
+}
+.studio-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.studio-table input[type="number"] {
+  -moz-appearance: textfield;
+}
+.studio-table input[type="number"]::-webkit-inner-spin-button,
+.studio-table input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.studio-row3 > .studio-field,
+.studio-table > * {
+  min-width: 0;
+}
+.studio-row3 input {
+  width: 100%;
+}
+.studio-table input.err {
+  border-color: #dc2626;
+  background: color-mix(in srgb, #dc2626 8%, var(--gizmo-bg));
+}

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "reverse",
+      "kind": "action",
+      "label": "Reverse Order"
+    },
+    {
+      "id": "pause",
+      "kind": "action",
+      "label": "Pause"
+    },
+    {
+      "id": "reset",
+      "kind": "action",
+      "label": "Reset"
+    },
+    {
+      "id": "plateau_ms",
+      "kind": "input",
+      "label": "Plateau"
+    }
+  ]
+}

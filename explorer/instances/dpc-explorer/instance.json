@@ -1,0 +1,4 @@
+{
+  "caption": "Exact continuous-time Dendritic Plateau Computation & TickTockTokens event simulator. Drag any input lane left/right to shift spike timing, drag a compartment lane to scrub the live playhead, or scroll to zoom the time axis.",
+  "gizmo": "dpc@0.1.0"
+}

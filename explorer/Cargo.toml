@@ -1,4 +1,5 @@
-# The WebGPU DPC explorer as a gizmo project (engine `dpc`): `gizmo dev explorer`.
+# The WebGPU DPC explorer as a gizmo project (package `dpc`, from crates/gizmo-dpc): its own
+# `gizmo` (src/bin/gizmo.rs) runs `gizmo dev`, `bundle`, … here.
 [package]
 name = "dpc-explorer"
 version = "0.1.0"
@@ -9,13 +10,11 @@ license = "MIT"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gizmo-dpc = { path = "../crates/gizmo-dpc", features = ["gpu"] }
+gizmo-dpc = { path = "../crates/gizmo-dpc", features = ["gpu", "package"] }
+gizmo-package = { git = "https://github.com/jleugeri/gizmos", features = ["gpu"] }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false, features = ["gpu", "wasm"] }
-wasm-bindgen = "0.2"
-wasm-bindgen-futures = "0.4"
-web-sys = { version = "0.3", features = ["HtmlCanvasElement"] }
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+gizmo-cli = { git = "https://github.com/jleugeri/gizmos" }
 
 [workspace]
 

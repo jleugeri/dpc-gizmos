@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "preset",
+      "kind": "input",
+      "label": "Scenario"
+    },
+    {
+      "id": "plateau_ms",
+      "kind": "input",
+      "label": "Plateau"
+    },
+    {
+      "id": "psp_ms",
+      "kind": "input",
+      "label": "PSP"
+    },
+    {
+      "id": "time_warp",
+      "kind": "input",
+      "label": "Time warp"
+    },
+    {
+      "id": "jitter_b",
+      "kind": "input",
+      "label": "Shift B"
+    },
+    {
+      "id": "reverse",
+      "kind": "action",
+      "label": "Reverse Order"
+    },
+    {
+      "id": "reset",
+      "kind": "action",
+      "label": "Reset"
+    }
+  ]
+}

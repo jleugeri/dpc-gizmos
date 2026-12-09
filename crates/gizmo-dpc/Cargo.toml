@@ -6,13 +6,14 @@ license.workspace = true
 
 [features]
 default = ["gpu"]
-gpu = ["gizmo-core/gpu", "dep:wgpu", "dep:bytemuck"]
-# The SVG engine as a `gizmo-plugin` (for Studio and `gizmo validate`).
-plugin = ["dep:gizmo-plugin"]
+gpu = ["gizmo-core/gpu", "dep:wgpu", "dep:bytemuck", "gizmo-package?/gpu"]
+# The gizmo packages: `dpc-svg` (and with `gpu`, the explorer `dpc`).
+package = ["dep:gizmo-package", "dep:gizmo-components"]
 
 [dependencies]
 bytemuck = { workspace = true, optional = true }
-gizmo-plugin = { workspace = true, optional = true }
+gizmo-components = { workspace = true, optional = true }
+gizmo-package = { workspace = true, optional = true }
 gizmo-core.workspace = true
 gizmo-keyframes.workspace = true
 gizmo-timeline.workspace = true

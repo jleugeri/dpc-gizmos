@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "pause",
+      "kind": "action",
+      "label": "Pause"
+    },
+    {
+      "id": "reset",
+      "kind": "action",
+      "label": "Reset"
+    },
+    {
+      "id": "psp_ms",
+      "kind": "input",
+      "label": "PSP"
+    }
+  ]
+}

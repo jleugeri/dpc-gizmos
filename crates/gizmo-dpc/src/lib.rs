@@ -1,5 +1,5 @@
-#[cfg(feature = "plugin")]
-pub mod plugin;
+#[cfg(feature = "package")]
+pub mod package;
 mod sim;
 mod svg_gizmo;
 

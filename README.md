@@ -5,36 +5,51 @@ continuous-time event simulator of neurons whose dendritic segments hold plateau
 with interactive figures for the blog post
 [Computing with dendritic plateaus](https://leugering.science/thoughts/computing-with-dendritic-plateaus/).
 
-Moved out of the gizmos repository (gizmos keeps the generic engines and tools; domain engines
-live in their own repos, see gizmos' `docs/plugins.md`).
+Gizmo packages (gizmos' `docs/packages.md`): each figure is an instance of a package compiled
+from this repository.
 
 ## Layout
 
 | Path | What |
 | :--- | :--- |
-| `/` (Cargo.toml, `src/`, `instances/`) | A gizmo project: the `dpc-svg` engine's WASM module and the blog's four figures (`dpc-sequence1/2`, `dpc-coincidence1/2`). |
-| `crates/gizmo-dpc` | The simulator: `DpcSvgGizmo` (pure SVG: neuron drawing + timeline), `DpcGizmo` (WebGPU explorer, feature `gpu`), and the `dpc` engine plugin (feature `plugin`: config validation for `gizmo validate` and Studio). |
-| `crates/gizmo-dpc-studio` | Studio tab for `dpc-svg`: network editor and presets (`ui/dpc.js`, demo files from `assets/`). |
-
-gizmos' `gizmo` CLI and its hosted Studio include `gizmo-dpc` (engine plugin, and the `dpc-svg` engine in Studio's WASM) and `gizmo-dpc-studio` by git, so there is no separate dpc Studio.
-| `explorer/` | Second gizmo project: the WebGPU explorer (engine `dpc`, all five scenarios). |
-| `assets/` | Network presets, neuron drawings and keyframes. |
+| `/` (Cargo.toml, `src/`, `instances/`) | A gizmo project: the package `dpc-svg` (its module, and its own `gizmo` in `src/bin/gizmo.rs`) and the blog's four figures (`dpc-sequence1/2`, `dpc-coincidence1/2`). |
+| `crates/gizmo-dpc` | The simulator: `DpcSvgGizmo` (pure SVG: neuron drawing + timeline), `DpcGizmo` (WebGPU explorer, feature `gpu`), and the packages (feature `package`): `dpc-svg`, whose `/network` block is a `dpc/network@1`, and `dpc` (the explorer). |
+| `editors/network/` | The network editor for `dpc/network@1` blocks: a page Studio opens in a frame (editor protocol v1). Published with the repository's Pages (`.github/workflows/pages.yml`); the package suggests it to Studio. |
+| `explorer/` | Second gizmo project: the WebGPU explorer (package `dpc`). |
+| `assets/` | Network presets, neuron drawings and keyframes (the demo instance uses `dpc-sequence1`). |
 | `scripts/` | `publish-blog.sh` (bundle into the blog). |
 
-The crates depend on gizmos by git (`https://github.com/jleugeri/gizmos`).
+The crates depend on gizmos by git (`https://github.com/jleugeri/gizmos`); gizmos' Studio
+includes `gizmo-dpc` by git. To build against a local gizmos checkout, patch it in a local
+`.cargo/config.toml` (gitignored):
+
+```toml
+[patch."https://github.com/jleugeri/gizmos"]
+gizmo-core = { path = "../gizmos/crates/gizmo-core" }
+gizmo-keyframes = { path = "../gizmos/crates/gizmo-keyframes" }
+gizmo-timeline = { path = "../gizmos/crates/gizmo-timeline" }
+gizmo-package = { path = "../gizmos/crates/gizmo-package" }
+gizmo-components = { path = "../gizmos/crates/gizmo-components" }
+gizmo-cli = { path = "../gizmos/crates/gizmo-cli" }
+```
 
 ## Use
 
+`gizmo` (gizmos' CLI) hands these to the project's own `gizmo`:
+
 ```bash
-gizmo studio .              # edit the figures in Studio (Network tab)
-gizmo dev .                 # preview the instance pages
+gizmo dev .                 # preview the instances, rebuilt on every change
+gizmo validate .            # every instance, checked by the package
+gizmo new my-figure         # a new instance from the package's demo
 gizmo dev explorer          # the WebGPU explorer
-gizmo validate .            # configs checked by the engine itself
 scripts/publish-blog.sh     # bundle into ../jleugeri.github.io
 ```
 
+Edit instances in Gizmo Studio: open this project's module (`gizmo bundle . --tar …`, or a
+running `gizmo dev`) or use the hosted Studio, which has `dpc-svg` built in.
+
 ## Next
 
-A neuron instance editor: draw the dendritic tree once and generate both the network
-(`engine/config.json`) and the matching drawing (`views/schema/`), replacing the hand-paired
-presets in the Network tab.
+A neuron editor: draw the dendritic tree once and generate both the network (`/network`) and the
+matching drawing (`/views/schema`, through an adaptor `dpc/layout@1`), replacing hand-paired
+network and drawing.
