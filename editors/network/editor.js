@@ -1,6 +1,6 @@
 // The network editor: an in-page editor (gizmos' docs/packages.md) for `dpc/network@1` blocks,
 // with one main view, `network`: the neuron as the package draws it (gizmo-dpc's `drawing`, the
-// drawing figures get too), then its inputs, compartments, synapses, and what readers may drag.
+// drawing figures get too), then its inputs, compartments and synapses.
 
 import { networkEditor } from './network.js';
 

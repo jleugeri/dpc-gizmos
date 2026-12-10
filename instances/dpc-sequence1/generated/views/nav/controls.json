@@ -3,7 +3,7 @@
     {
       "id": "reverse",
       "kind": "action",
-      "label": "Reverse Order"
+      "label": "Reverse order"
     },
     {
       "id": "pause",

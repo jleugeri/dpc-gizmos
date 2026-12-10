@@ -1,5 +1,5 @@
 {
-  "gizmo": "dpc-svg@0.1.0",
+  "gizmo": "trace-player@0.9.1",
   "caption": "Apical plateau potential: coincident inputs on segment A trigger a long-lasting plateau that primes the soma without causing a somatic spike on its own.",
   "layout": {
     "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
@@ -99,9 +99,15 @@
       }
     ]
   },
+  "trace": {
+    "adapted": {
+      "by": "dpc/simulate@1",
+      "from": "/network"
+    }
+  },
   "views": {
     "schema": {
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 215\" role=\"img\" aria-label=\"Dendritic neuron with apical plateau memory schematic\">\n  <defs>\n    <filter id=\"dpc-glow-c2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"5.5\" result=\"blur\"/>\n    </filter>\n  </defs>\n\n  <rect x=\"0\" y=\"0\" width=\"220\" height=\"215\" fill=\"#ffffff\"/>\n\n  <g filter=\"url(#dpc-glow-c2)\">\n    <path\n      id=\"seg-a-glow\"\n      d=\"M 136,44 C 149.8,44 153,53.5 153,66 V 94 C 153,106.5 149.8,116 136,116 C 122.2,116 119,106.5 119,94 V 66 C 119,53.5 122.2,44 136,44 Z\"\n      fill=\"#26a269\"\n      opacity=\"0\"\n    />\n    <circle id=\"soma-glow\" cx=\"136\" cy=\"156\" r=\"25\" fill=\"#f59e0b\" opacity=\"0\"/>\n  </g>\n\n  <path\n    id=\"axon-path\"\n    d=\"M 136,179 C 136,191 150,198 188,200\"\n    fill=\"none\"\n    stroke=\"#999999\"\n    stroke-width=\"3\"\n    stroke-linecap=\"round\"\n  />\n  <polygon id=\"axon-tip\" points=\"196,201 184,195 186,205\" fill=\"#999999\"/>\n  <text x=\"166\" y=\"191\" fill=\"#64748b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\">axon</text>\n\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path id=\"syn-a1-wire\" d=\"M 32,56.5 C 72,56.5 82,66 114,66\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n    <path id=\"syn-a2-wire\" d=\"M 32,89.5 C 72,89.5 82,94 114,94\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  </g>\n\n  <g stroke=\"#ffffff\" stroke-width=\"1\">\n    <circle id=\"syn-a1-dot\" cx=\"114\" cy=\"66\" r=\"3.8\" fill=\"#94a3b8\"/>\n    <circle id=\"syn-a2-dot\" cx=\"114\" cy=\"94\" r=\"3.8\" fill=\"#94a3b8\"/>\n  </g>\n\n  <g font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"end\">\n    <text id=\"syn-a1-label\" x=\"26\" y=\"60.5\" fill=\"#64748b\">a₁</text>\n    <text id=\"syn-a2-label\" x=\"26\" y=\"93.5\" fill=\"#64748b\">a₂</text>\n  </g>\n\n  <path\n    id=\"neck-as\"\n    d=\"M 127,114 C 131.5,121 131.5,127 127,135 L 145,135 C 140.5,127 140.5,121 145,114 Z\"\n    fill=\"#888a85\"\n    stroke=\"#1e293b\"\n    stroke-width=\"1.6\"\n    stroke-linecap=\"round\"\n    stroke-linejoin=\"round\"\n  />\n\n  <circle\n    id=\"soma-gate\"\n    cx=\"136\"\n    cy=\"156\"\n    r=\"27.5\"\n    fill=\"none\"\n    stroke=\"#26a269\"\n    stroke-width=\"2.2\"\n    stroke-dasharray=\"4 3\"\n    opacity=\"0\"\n  />\n\n  <g stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path\n      id=\"seg-a-body\"\n      d=\"M 136,44 C 149.8,44 153,53.5 153,66 V 94 C 153,106.5 149.8,116 136,116 C 122.2,116 119,106.5 119,94 V 66 C 119,53.5 122.2,44 136,44 Z\"\n      fill=\"#d3d7cf\"\n      stroke=\"#1e293b\"\n    />\n    <circle\n      id=\"soma-body\"\n      cx=\"136\"\n      cy=\"156\"\n      r=\"23\"\n      fill=\"#d3d7cf\"\n      stroke=\"#1e293b\"\n    />\n  </g>\n\n  <g font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">\n    <text id=\"seg-a-label\" x=\"136\" y=\"84\" fill=\"#1e293b\">Seg A</text>\n    <text id=\"soma-label\" x=\"136\" y=\"160\" fill=\"#1e293b\">Soma</text>\n  </g>\n\n  <text id=\"gate-as-tag\" x=\"160\" y=\"128\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"9\" fill=\"#64748b\" opacity=\"0\">gated ↓</text>\n\n  <text x=\"110\" y=\"209\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9\">Click neuron to restart</text>\n</svg>\n",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 215\" role=\"img\" aria-label=\"Dendritic neuron with apical plateau memory schematic\">\n  <defs>\n    <filter id=\"dpc-glow-c2\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"5.5\" result=\"blur\"/>\n    </filter>\n  </defs>\n\n  <rect x=\"0\" y=\"0\" width=\"220\" height=\"215\" fill=\"#ffffff\"/>\n\n  <g filter=\"url(#dpc-glow-c2)\">\n    <path\n      id=\"seg-a-glow\"\n      d=\"M 136,44 C 149.8,44 153,53.5 153,66 V 94 C 153,106.5 149.8,116 136,116 C 122.2,116 119,106.5 119,94 V 66 C 119,53.5 122.2,44 136,44 Z\"\n      fill=\"#26a269\"\n      opacity=\"0\"\n    />\n    <circle id=\"soma-glow\" cx=\"136\" cy=\"156\" r=\"25\" fill=\"#f59e0b\" opacity=\"0\"/>\n  </g>\n\n  <path\n    id=\"axon-path\"\n    d=\"M 136,179 C 136,191 150,198 188,200\"\n    fill=\"none\"\n    stroke=\"#999999\"\n    stroke-width=\"3\"\n    stroke-linecap=\"round\"\n  />\n  <polygon id=\"axon-tip\" points=\"196,201 184,195 186,205\" fill=\"#999999\"/>\n  <text x=\"166\" y=\"191\" fill=\"#64748b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\">axon</text>\n\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path id=\"syn-a1-wire\" d=\"M 32,56.5 C 72,56.5 82,66 114,66\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n    <path id=\"syn-a2-wire\" d=\"M 32,89.5 C 72,89.5 82,94 114,94\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  </g>\n\n  <g stroke=\"#ffffff\" stroke-width=\"1\">\n    <circle id=\"syn-a1-dot\" cx=\"114\" cy=\"66\" r=\"3.8\" fill=\"#94a3b8\"/>\n    <circle id=\"syn-a2-dot\" cx=\"114\" cy=\"94\" r=\"3.8\" fill=\"#94a3b8\"/>\n  </g>\n\n  <g font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"end\">\n    <text id=\"syn-a1-label\" x=\"26\" y=\"60.5\" fill=\"#64748b\">a₁</text>\n    <text id=\"syn-a2-label\" x=\"26\" y=\"93.5\" fill=\"#64748b\">a₂</text>\n  </g>\n\n  <path\n    id=\"neck-as\"\n    d=\"M 127,114 C 131.5,121 131.5,127 127,135 L 145,135 C 140.5,127 140.5,121 145,114 Z\"\n    fill=\"#888a85\"\n    stroke=\"#1e293b\"\n    stroke-width=\"1.6\"\n    stroke-linecap=\"round\"\n    stroke-linejoin=\"round\"\n  />\n\n  <circle\n    id=\"soma-gate\"\n    cx=\"136\"\n    cy=\"156\"\n    r=\"27.5\"\n    fill=\"none\"\n    stroke=\"#26a269\"\n    stroke-width=\"2.2\"\n    stroke-dasharray=\"4 3\"\n    opacity=\"0\"\n  />\n\n  <g stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <path\n      id=\"seg-a-body\"\n      d=\"M 136,44 C 149.8,44 153,53.5 153,66 V 94 C 153,106.5 149.8,116 136,116 C 122.2,116 119,106.5 119,94 V 66 C 119,53.5 122.2,44 136,44 Z\"\n      fill=\"#d3d7cf\"\n      stroke=\"#1e293b\"\n    />\n    <circle\n      id=\"soma-body\"\n      cx=\"136\"\n      cy=\"156\"\n      r=\"23\"\n      fill=\"#d3d7cf\"\n      stroke=\"#1e293b\"\n    />\n  </g>\n\n  <g font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\">\n    <text id=\"seg-a-label\" x=\"136\" y=\"84\" fill=\"#1e293b\">Seg A</text>\n    <text id=\"soma-label\" x=\"136\" y=\"160\" fill=\"#1e293b\">Soma</text>\n  </g>\n\n  <text id=\"gate-as-tag\" x=\"160\" y=\"128\" font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"9\" fill=\"#64748b\" opacity=\"0\">gated ↓</text>\n\n</svg>\n",
       "keyframes": {
         "base": {
           "seg-a-body.fill": [
@@ -469,5 +475,26 @@
         "plateau_ms"
       ]
     }
+  },
+  "engine": {
+    "speed": 1.0,
+    "units_per_sec": 90.0,
+    "mode": "loop",
+    "scrub": true,
+    "zoom": true,
+    "edit_markers": false,
+    "reverse": false,
+    "channels": [
+      {
+        "id": "syn_a1",
+        "drag_edges": true,
+        "drag_trace": true
+      },
+      {
+        "id": "syn_a2",
+        "drag_edges": true,
+        "drag_trace": true
+      }
+    ]
   }
 }

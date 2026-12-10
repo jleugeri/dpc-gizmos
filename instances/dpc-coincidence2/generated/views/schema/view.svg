@@ -89,5 +89,4 @@
 
   <text id="gate-as-tag" x="160" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#64748b" opacity="0">gated ↓</text>
 
-  <text x="110" y="209" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="9">Click neuron to restart</text>
 </svg>

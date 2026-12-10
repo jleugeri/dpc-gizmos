@@ -1,14 +1,7 @@
-// The network editor's view: a `dpc/network@1` block (inputs, compartments, synapses) and which
-// interactions readers get. `editor.js` connects it to Studio.
+// The network editor's view: a `dpc/network@1` block (inputs, compartments, synapses).
+// `editor.js` connects it to Studio.
 
 import { el, field, tableEditor } from './ui.js';
-
-const FEATURES = [
-  ['edit_input_spikes', 'Drag input spikes'],
-  ['edit_input_lanes', 'Drag input lanes'],
-  ['scrub', 'Scrub timeline'],
-  ['zoom', 'Zoom timeline'],
-];
 
 function section(title, body) {
   return el('details', { class: 'studio-sub', open: true }, [el('summary', {}, title), body]);
@@ -139,21 +132,10 @@ export const networkEditor = {
       )
     );
 
-    cfg.features = cfg.features || {};
-    const feats = el(
-      'div',
-      { class: 'studio-checks' },
-      FEATURES.map(([key, label]) => {
-        const cb = el('input', { type: 'checkbox', checked: cfg.features[key] !== false });
-        cb.addEventListener('change', () => {
-          if (cb.checked) delete cfg.features[key];
-          else cfg.features[key] = false;
-          if (!Object.keys(cfg.features).length) delete cfg.features;
-          save();
-        });
-        return el('label', {}, [cb, ` ${label}`]);
-      })
+    // (What readers may drag of the trace, and how it looks: the player's Playback, Channels.)
+    delete cfg.features;
+    container.append(
+      el('div', { class: 'studio-hint' }, 'What readers may drag in the timeline, and how each lane looks: Playback › Channels in the sidebar.')
     );
-    container.append(section('Visitor interactions', feats));
   },
 };

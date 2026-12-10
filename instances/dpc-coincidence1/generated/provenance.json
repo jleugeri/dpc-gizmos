@@ -1,4 +1,7 @@
 {
-  "package": "dpc-svg@0.1.0",
-  "fingerprint": "8c0ebcc67caf7bfe"
+  "package": "trace-player@0.9.1",
+  "fingerprint": "fb93366d8a2fe419",
+  "adapted": {
+    "/trace": "dpc/simulate@1"
+  }
 }

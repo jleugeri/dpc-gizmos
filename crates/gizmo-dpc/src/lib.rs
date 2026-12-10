@@ -2,9 +2,7 @@ pub mod drawing;
 #[cfg(feature = "package")]
 pub mod package;
 mod sim;
-mod svg_gizmo;
-
-pub use svg_gizmo::DpcSvgGizmo;
+pub mod trace;
 
 #[cfg(feature = "gpu")]
 pub use gpu_impl::DpcGizmo;

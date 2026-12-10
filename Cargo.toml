@@ -1,9 +1,10 @@
 # dpc-gizmos: Dendritic Plateau Computation (DPC) as gizmos.
 #
-# The repository root is a gizmo project: the package `dpc-svg` (src/lib.rs, from
-# crates/gizmo-dpc) and its instances (`instances/`). Its own `gizmo` (src/bin/gizmo.rs) runs
-# `gizmo validate`, `generate`, `new`, `dev` and `bundle` with it. `explorer/` is a second project
-# for the WebGPU explorer (package `dpc`), kept apart so the svg package stays free of wgpu. The
+# The repository root is a gizmo project: the trace player playing a network (src/lib.rs, with
+# crates/gizmo-dpc) and its instances (`instances/`, the blog's figures). Its own `gizmo`
+# (src/bin/gizmo.rs) runs `gizmo validate`, `generate`, `new`, `dev` and `bundle` with it.
+# `explorer/` is a second project for the WebGPU explorer (package `dpc`), kept apart so this one
+# stays free of wgpu. The
 # network editor (`editors/network/`) is a static page, published with the repository's Pages.
 
 [package]
@@ -11,7 +12,7 @@ name = "dpc-gizmos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "The dpc-svg gizmo package: its WASM module and its own `gizmo`"
+description = "The blog's dendritic-plateau figures: their WASM module and their own `gizmo`"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
@@ -19,6 +20,7 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 gizmo-dpc = { path = "crates/gizmo-dpc", default-features = false, features = ["package"] }
 gizmo-package.workspace = true
+gizmo-player = { workspace = true, features = ["package"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 gizmo-cli.workspace = true
@@ -29,7 +31,7 @@ members = [".", "crates/gizmo-dpc"]
 exclude = ["explorer"]
 
 [workspace.package]
-version = "0.7.0"
+version = "0.9.0"
 edition = "2024"
 license = "MIT"
 authors = ["Johannes Leugering"]
@@ -42,6 +44,7 @@ gizmo-components = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false }
 gizmo-keyframes = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-package = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-player = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-timeline = { git = "https://github.com/jleugeri/gizmos" }
 bytemuck = { version = "1", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }

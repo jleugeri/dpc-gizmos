@@ -1,5 +1,5 @@
 //! The neuron of a network (`dpc/network@1`), drawn: one drawing for the network editor and for
-//! `dpc-svg`'s view (the adaptor `dpc/neuron@1`, `/network` → `/views/schema`).
+//! a gizmo's drawing (the adaptor `dpc/neuron@1`, `/network` → `/views/schema`).
 //!
 //! The compartments form a tree (`parent`): the soma at the bottom, each segment above the one it
 //! gates, siblings side by side, joined by a neck. Every synapse from an input enters a
@@ -616,12 +616,14 @@ fn short(s: &str, max: usize) -> String {
 mod tests {
     use super::*;
 
+    /// The network of the project's instance `name`.
     fn network(name: &str) -> Value {
         let path = format!(
-            "{}/../../assets/{name}.network.json",
+            "{}/../../instances/{name}/instance.json",
             env!("CARGO_MANIFEST_DIR")
         );
-        serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+        let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        doc["network"].clone()
     }
 
     #[test]

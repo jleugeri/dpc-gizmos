@@ -1,25 +1,5 @@
 {
   "base": {
-    "axon-path.stroke": [
-      0.6,
-      0.6,
-      0.6,
-      1.0
-    ],
-    "axon-path.stroke-width": 3.0,
-    "axon-tip.fill": [
-      0.6,
-      0.6,
-      0.6,
-      1.0
-    ],
-    "gate-as-tag.opacity": 0.0,
-    "neck-as.fill": [
-      0.533,
-      0.541,
-      0.522,
-      1.0
-    ],
     "seg-a-body.fill": [
       0.827,
       0.843,
@@ -39,6 +19,14 @@
       0.231,
       1.0
     ],
+    "neck-as.fill": [
+      0.533,
+      0.541,
+      0.522,
+      1.0
+    ],
+    "soma-gate.opacity": 0.0,
+    "gate-as-tag.opacity": 0.0,
     "soma-body.fill": [
       0.827,
       0.843,
@@ -51,7 +39,6 @@
       0.231,
       1.0
     ],
-    "soma-gate.opacity": 0.0,
     "soma-glow.opacity": 0.0,
     "soma-label.fill": [
       0.118,
@@ -59,6 +46,26 @@
       0.231,
       1.0
     ],
+    "axon-path.stroke": [
+      0.6,
+      0.6,
+      0.6,
+      1.0
+    ],
+    "axon-path.stroke-width": 3.0,
+    "axon-tip.fill": [
+      0.6,
+      0.6,
+      0.6,
+      1.0
+    ],
+    "syn-a1-wire.stroke": [
+      0.58,
+      0.639,
+      0.722,
+      1.0
+    ],
+    "syn-a1-wire.stroke-width": 2.0,
     "syn-a1-dot.fill": [
       0.58,
       0.639,
@@ -72,13 +79,13 @@
       0.545,
       1.0
     ],
-    "syn-a1-wire.stroke": [
+    "syn-a2-wire.stroke": [
       0.58,
       0.639,
       0.722,
       1.0
     ],
-    "syn-a1-wire.stroke-width": 2.0,
+    "syn-a2-wire.stroke-width": 2.0,
     "syn-a2-dot.fill": [
       0.58,
       0.639,
@@ -92,13 +99,13 @@
       0.545,
       1.0
     ],
-    "syn-a2-wire.stroke": [
+    "syn-b1-wire.stroke": [
       0.58,
       0.639,
       0.722,
       1.0
     ],
-    "syn-a2-wire.stroke-width": 2.0,
+    "syn-b1-wire.stroke-width": 2.0,
     "syn-b1-dot.fill": [
       0.58,
       0.639,
@@ -112,13 +119,13 @@
       0.545,
       1.0
     ],
-    "syn-b1-wire.stroke": [
+    "syn-b2-wire.stroke": [
       0.58,
       0.639,
       0.722,
       1.0
     ],
-    "syn-b1-wire.stroke-width": 2.0,
+    "syn-b2-wire.stroke-width": 2.0,
     "syn-b2-dot.fill": [
       0.58,
       0.639,
@@ -131,28 +138,14 @@
       0.455,
       0.545,
       1.0
-    ],
-    "syn-b2-wire.stroke": [
-      0.58,
-      0.639,
-      0.722,
-      1.0
-    ],
-    "syn-b2-wire.stroke-width": 2.0
+    ]
   },
   "keys": {
     "seg_a": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
-          "gate-as-tag.opacity": 0.0,
-          "neck-as.fill": [
-            0.533,
-            0.541,
-            0.522,
-            1.0
-          ],
           "seg-a-body.fill": [
             0.827,
             0.843,
@@ -172,20 +165,20 @@
             0.231,
             1.0
           ],
-          "soma-gate.opacity": 0.0
+          "neck-as.fill": [
+            0.533,
+            0.541,
+            0.522,
+            1.0
+          ],
+          "soma-gate.opacity": 0.0,
+          "gate-as-tag.opacity": 0.0
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
-          "gate-as-tag.opacity": 1.0,
-          "neck-as.fill": [
-            0.149,
-            0.635,
-            0.412,
-            1.0
-          ],
           "seg-a-body.fill": [
             0.149,
             0.635,
@@ -205,28 +198,22 @@
             1.0,
             1.0
           ],
-          "soma-gate.opacity": 0.9
+          "neck-as.fill": [
+            0.149,
+            0.635,
+            0.412,
+            1.0
+          ],
+          "soma-gate.opacity": 0.9,
+          "gate-as-tag.opacity": 1.0
         }
       }
     ],
     "soma": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
-          "axon-path.stroke": [
-            0.6,
-            0.6,
-            0.6,
-            1.0
-          ],
-          "axon-path.stroke-width": 3.0,
-          "axon-tip.fill": [
-            0.6,
-            0.6,
-            0.6,
-            1.0
-          ],
           "soma-body.fill": [
             0.827,
             0.843,
@@ -245,26 +232,26 @@
             0.161,
             0.231,
             1.0
+          ],
+          "axon-path.stroke": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
+          ],
+          "axon-path.stroke-width": 3.0,
+          "axon-tip.fill": [
+            0.6,
+            0.6,
+            0.6,
+            1.0
           ]
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
-          "axon-path.stroke": [
-            0.961,
-            0.62,
-            0.043,
-            1.0
-          ],
-          "axon-path.stroke-width": 4.8,
-          "axon-tip.fill": [
-            0.961,
-            0.62,
-            0.043,
-            1.0
-          ],
           "soma-body.fill": [
             0.961,
             0.62,
@@ -283,15 +270,35 @@
             1.0,
             1.0,
             1.0
+          ],
+          "axon-path.stroke": [
+            0.961,
+            0.62,
+            0.043,
+            1.0
+          ],
+          "axon-path.stroke-width": 4.8,
+          "axon-tip.fill": [
+            0.961,
+            0.62,
+            0.043,
+            1.0
           ]
         }
       }
     ],
     "syn_a1": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
+          "syn-a1-wire.stroke": [
+            0.58,
+            0.639,
+            0.722,
+            1.0
+          ],
+          "syn-a1-wire.stroke-width": 2.0,
           "syn-a1-dot.fill": [
             0.58,
             0.639,
@@ -304,20 +311,20 @@
             0.455,
             0.545,
             1.0
-          ],
-          "syn-a1-wire.stroke": [
-            0.58,
-            0.639,
-            0.722,
-            1.0
-          ],
-          "syn-a1-wire.stroke-width": 2.0
+          ]
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
+          "syn-a1-wire.stroke": [
+            0.133,
+            0.773,
+            0.369,
+            1.0
+          ],
+          "syn-a1-wire.stroke-width": 3.8,
           "syn-a1-dot.fill": [
             0.133,
             0.773,
@@ -330,22 +337,22 @@
             0.639,
             0.29,
             1.0
-          ],
-          "syn-a1-wire.stroke": [
-            0.133,
-            0.773,
-            0.369,
-            1.0
-          ],
-          "syn-a1-wire.stroke-width": 3.8
+          ]
         }
       }
     ],
     "syn_a2": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
+          "syn-a2-wire.stroke": [
+            0.58,
+            0.639,
+            0.722,
+            1.0
+          ],
+          "syn-a2-wire.stroke-width": 2.0,
           "syn-a2-dot.fill": [
             0.58,
             0.639,
@@ -358,20 +365,20 @@
             0.455,
             0.545,
             1.0
-          ],
-          "syn-a2-wire.stroke": [
-            0.58,
-            0.639,
-            0.722,
-            1.0
-          ],
-          "syn-a2-wire.stroke-width": 2.0
+          ]
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
+          "syn-a2-wire.stroke": [
+            0.082,
+            0.502,
+            0.239,
+            1.0
+          ],
+          "syn-a2-wire.stroke-width": 3.8,
           "syn-a2-dot.fill": [
             0.082,
             0.502,
@@ -384,22 +391,22 @@
             0.502,
             0.239,
             1.0
-          ],
-          "syn-a2-wire.stroke": [
-            0.082,
-            0.502,
-            0.239,
-            1.0
-          ],
-          "syn-a2-wire.stroke-width": 3.8
+          ]
         }
       }
     ],
     "syn_b1": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
+          "syn-b1-wire.stroke": [
+            0.58,
+            0.639,
+            0.722,
+            1.0
+          ],
+          "syn-b1-wire.stroke-width": 2.0,
           "syn-b1-dot.fill": [
             0.58,
             0.639,
@@ -412,20 +419,20 @@
             0.455,
             0.545,
             1.0
-          ],
-          "syn-b1-wire.stroke": [
-            0.58,
-            0.639,
-            0.722,
-            1.0
-          ],
-          "syn-b1-wire.stroke-width": 2.0
+          ]
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
+          "syn-b1-wire.stroke": [
+            0.753,
+            0.518,
+            0.988,
+            1.0
+          ],
+          "syn-b1-wire.stroke-width": 3.8,
           "syn-b1-dot.fill": [
             0.753,
             0.518,
@@ -438,22 +445,22 @@
             0.2,
             0.918,
             1.0
-          ],
-          "syn-b1-wire.stroke": [
-            0.753,
-            0.518,
-            0.988,
-            1.0
-          ],
-          "syn-b1-wire.stroke-width": 3.8
+          ]
         }
       }
     ],
     "syn_b2": [
       {
-        "coord": 0.0,
         "name": "idle",
+        "coord": 0.0,
         "values": {
+          "syn-b2-wire.stroke": [
+            0.58,
+            0.639,
+            0.722,
+            1.0
+          ],
+          "syn-b2-wire.stroke-width": 2.0,
           "syn-b2-dot.fill": [
             0.58,
             0.639,
@@ -466,20 +473,20 @@
             0.455,
             0.545,
             1.0
-          ],
-          "syn-b2-wire.stroke": [
-            0.58,
-            0.639,
-            0.722,
-            1.0
-          ],
-          "syn-b2-wire.stroke-width": 2.0
+          ]
         }
       },
       {
-        "coord": 1.0,
         "name": "active",
+        "coord": 1.0,
         "values": {
+          "syn-b2-wire.stroke": [
+            0.576,
+            0.2,
+            0.918,
+            1.0
+          ],
+          "syn-b2-wire.stroke-width": 3.8,
           "syn-b2-dot.fill": [
             0.576,
             0.2,
@@ -492,14 +499,7 @@
             0.133,
             0.808,
             1.0
-          ],
-          "syn-b2-wire.stroke": [
-            0.576,
-            0.2,
-            0.918,
-            1.0
-          ],
-          "syn-b2-wire.stroke-width": 3.8
+          ]
         }
       }
     ]

@@ -1,5 +1,5 @@
 {
-  "gizmo": "dpc-svg@0.1.0",
+  "gizmo": "trace-player@0.9.1",
   "caption": "Point-neuron coincidence detector: the soma fires only when a₁ and a₂ arrive within one PSP window. Drag an input lane to shift its spikes.",
   "layout": {
     "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
@@ -84,9 +84,15 @@
       }
     ]
   },
+  "trace": {
+    "adapted": {
+      "by": "dpc/simulate@1",
+      "from": "/network"
+    }
+  },
   "views": {
     "schema": {
-      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 182\" role=\"img\" aria-label=\"Point neuron coincidence detector schematic\">\n  <defs>\n    <filter id=\"dpc-glow-c1\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"5.5\" result=\"blur\"/>\n    </filter>\n  </defs>\n\n  <rect x=\"0\" y=\"0\" width=\"220\" height=\"182\" fill=\"#ffffff\"/>\n\n  <g filter=\"url(#dpc-glow-c1)\">\n    <circle id=\"soma-glow\" cx=\"136\" cy=\"94\" r=\"28\" fill=\"#f59e0b\" opacity=\"0\"/>\n  </g>\n\n  <path\n    id=\"axon-path\"\n    d=\"M 136,120 C 136,140 150,152 188,157\"\n    fill=\"none\"\n    stroke=\"#999999\"\n    stroke-width=\"3\"\n    stroke-linecap=\"round\"\n  />\n  <polygon id=\"axon-tip\" points=\"196,158 184,152 186,162\" fill=\"#999999\"/>\n  <text x=\"166\" y=\"146\" fill=\"#64748b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\">axon</text>\n\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path id=\"syn-a1-wire\" d=\"M 32,56.5 C 70,56.5 80,82 106,82\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n    <path id=\"syn-a2-wire\" d=\"M 32,89.5 C 70,89.5 80,106 106,106\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  </g>\n\n  <g stroke=\"#ffffff\" stroke-width=\"1\">\n    <circle id=\"syn-a1-dot\" cx=\"106\" cy=\"82\" r=\"3.8\" fill=\"#94a3b8\"/>\n    <circle id=\"syn-a2-dot\" cx=\"106\" cy=\"106\" r=\"3.8\" fill=\"#94a3b8\"/>\n  </g>\n\n  <g font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"end\">\n    <text id=\"syn-a1-label\" x=\"26\" y=\"60.5\" fill=\"#64748b\">a₁</text>\n    <text id=\"syn-a2-label\" x=\"26\" y=\"93.5\" fill=\"#64748b\">a₂</text>\n  </g>\n\n  <circle\n    id=\"soma-body\"\n    cx=\"136\"\n    cy=\"94\"\n    r=\"26\"\n    fill=\"#d3d7cf\"\n    stroke=\"#1e293b\"\n    stroke-width=\"1.8\"\n  />\n\n  <text id=\"soma-label\" x=\"136\" y=\"98\" text-anchor=\"middle\" fill=\"#1e293b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10.5\" font-weight=\"700\">Soma</text>\n\n  <text x=\"110\" y=\"176\" text-anchor=\"middle\" fill=\"#94a3b8\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9\">Click neuron to restart</text>\n</svg>\n",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 220 182\" role=\"img\" aria-label=\"Point neuron coincidence detector schematic\">\n  <defs>\n    <filter id=\"dpc-glow-c1\" x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\">\n      <feGaussianBlur stdDeviation=\"5.5\" result=\"blur\"/>\n    </filter>\n  </defs>\n\n  <rect x=\"0\" y=\"0\" width=\"220\" height=\"182\" fill=\"#ffffff\"/>\n\n  <g filter=\"url(#dpc-glow-c1)\">\n    <circle id=\"soma-glow\" cx=\"136\" cy=\"94\" r=\"28\" fill=\"#f59e0b\" opacity=\"0\"/>\n  </g>\n\n  <path\n    id=\"axon-path\"\n    d=\"M 136,120 C 136,140 150,152 188,157\"\n    fill=\"none\"\n    stroke=\"#999999\"\n    stroke-width=\"3\"\n    stroke-linecap=\"round\"\n  />\n  <polygon id=\"axon-tip\" points=\"196,158 184,152 186,162\" fill=\"#999999\"/>\n  <text x=\"166\" y=\"146\" fill=\"#64748b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"9.5\" font-style=\"italic\">axon</text>\n\n  <g fill=\"none\" stroke-linecap=\"round\">\n    <path id=\"syn-a1-wire\" d=\"M 32,56.5 C 70,56.5 80,82 106,82\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n    <path id=\"syn-a2-wire\" d=\"M 32,89.5 C 70,89.5 80,106 106,106\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\n  </g>\n\n  <g stroke=\"#ffffff\" stroke-width=\"1\">\n    <circle id=\"syn-a1-dot\" cx=\"106\" cy=\"82\" r=\"3.8\" fill=\"#94a3b8\"/>\n    <circle id=\"syn-a2-dot\" cx=\"106\" cy=\"106\" r=\"3.8\" fill=\"#94a3b8\"/>\n  </g>\n\n  <g font-family=\"ui-monospace, SFMono-Regular, Menlo, monospace\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"end\">\n    <text id=\"syn-a1-label\" x=\"26\" y=\"60.5\" fill=\"#64748b\">a₁</text>\n    <text id=\"syn-a2-label\" x=\"26\" y=\"93.5\" fill=\"#64748b\">a₂</text>\n  </g>\n\n  <circle\n    id=\"soma-body\"\n    cx=\"136\"\n    cy=\"94\"\n    r=\"26\"\n    fill=\"#d3d7cf\"\n    stroke=\"#1e293b\"\n    stroke-width=\"1.8\"\n  />\n\n  <text id=\"soma-label\" x=\"136\" y=\"98\" text-anchor=\"middle\" fill=\"#1e293b\" font-family=\"system-ui, -apple-system, sans-serif\" font-size=\"10.5\" font-weight=\"700\">Soma</text>\n\n</svg>\n",
       "keyframes": {
         "base": {
           "soma-body.fill": [
@@ -359,5 +365,26 @@
         "psp_ms"
       ]
     }
+  },
+  "engine": {
+    "speed": 1.0,
+    "units_per_sec": 90.0,
+    "mode": "loop",
+    "scrub": true,
+    "zoom": true,
+    "edit_markers": false,
+    "reverse": false,
+    "channels": [
+      {
+        "id": "syn_a1",
+        "drag_edges": true,
+        "drag_trace": true
+      },
+      {
+        "id": "syn_a2",
+        "drag_edges": true,
+        "drag_trace": true
+      }
+    ]
   }
 }

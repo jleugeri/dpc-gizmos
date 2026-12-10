@@ -49,5 +49,4 @@
 
   <text id="soma-label" x="136" y="98" text-anchor="middle" fill="#1e293b" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="700">Soma</text>
 
-  <text x="110" y="176" text-anchor="middle" fill="#94a3b8" font-family="system-ui, -apple-system, sans-serif" font-size="9">Click neuron to restart</text>
 </svg>

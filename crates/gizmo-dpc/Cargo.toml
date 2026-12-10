@@ -7,7 +7,8 @@ license.workspace = true
 [features]
 default = ["gpu"]
 gpu = ["gizmo-core/gpu", "dep:wgpu", "dep:bytemuck", "gizmo-package?/gpu"]
-# The gizmo packages: `dpc-svg` (and with `gpu`, the explorer `dpc`).
+# The gizmo parts: a network to generate from (`package::DpcNetwork`), and with `gpu`, the
+# explorer `dpc`.
 package = ["dep:gizmo-package", "dep:gizmo-components"]
 # Offer the network editor (its files: `package.metadata.gizmo` below), for a Studio. Leave it off
 # in a published runtime module.
@@ -28,3 +29,6 @@ gizmo-timeline.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 wgpu = { workspace = true, optional = true }
+
+[dev-dependencies]
+gizmo-player = { workspace = true, features = ["package"] }

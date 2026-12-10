@@ -3,7 +3,7 @@
     {
       "id": "reverse",
       "kind": "action",
-      "label": "Reverse Order"
+      "label": "Reverse order"
     },
     {
       "id": "pause",
@@ -14,11 +14,6 @@
       "id": "reset",
       "kind": "action",
       "label": "Reset"
-    },
-    {
-      "id": "time_warp",
-      "kind": "input",
-      "label": "Time warp"
     },
     {
       "id": "plateau_ms",
