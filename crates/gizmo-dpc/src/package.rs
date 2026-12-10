@@ -8,11 +8,13 @@
 //! A network (`dpc/network@1`) is the simulator's network (inputs, compartments, synapses) plus
 //! `lane_keys`, the drawing's key for each timeline lane, and `features`, what readers may drag.
 //! Its editor is the network editor ([`NETWORK_EDITOR`]); with feature `editor` it comes with the
-//! package, so a Studio built with it serves the editor itself.
+//! package, so a Studio built with it serves the editor itself. The neuron is drawn from the
+//! network ([`crate::drawing`]): the drawing `neuron` (the editor shows it) and the adaptor
+//! `dpc/neuron@1` (`/network` → `/views/schema`).
 
-use gizmo_components::{KeyedSvg, NavBar, SvgView, timeline};
+use gizmo_components::{KEYED_SVG, KeyedSvg, NavBar, SvgView, timeline};
 use gizmo_core::Gizmo;
-use gizmo_package::{Block, Component, Editor, Issue, Package};
+use gizmo_package::{Block, Component, Editor, Issue, Package, adaptor};
 use serde_json::json;
 
 use crate::DpcSvgGizmo;
@@ -54,6 +56,16 @@ pub fn svg_package() -> Package {
     .block(Block::opaque("/network", NETWORK, "Network").main())
     .component(NetworkEditor)
     .component(SvgView::new("schema").label("Neuron"))
+    .adapt(
+        "/views/schema",
+        "/network",
+        adaptor("dpc/neuron@1", NETWORK, KEYED_SVG, |net, _| {
+            crate::drawing::neuron(net)
+                .map(crate::drawing::Neuron::keyed_svg)
+                .map_err(|e| vec![Issue::error("", e)])
+        }),
+    )
+    .drawing("neuron", |net| crate::drawing::neuron(net).map(|d| d.svg))
     .view(timeline("activity").labelled("Spikes and plateaus"))
     .component(NavBar::new("nav"))
     .check(|inst, issues| {
@@ -85,14 +97,11 @@ fn demo() -> serde_json::Value {
         "caption": "Two-stage gating (A → B): the soma fires only when (b₁, b₂) coincide while segment A is in a plateau state.",
         "layout": {
             "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
-            "views": { "schema": { "aspect_ratio": "220 / 281" }, "activity": { "aspect_ratio": "540 / 281" } }
+            "views": { "schema": { "aspect_ratio": "218 / 272" }, "activity": { "aspect_ratio": "540 / 272" } }
         },
         "network": parse(include_str!("../../../assets/dpc-sequence1.network.json")),
         "views": {
-            "schema": {
-                "svg": include_str!("../../../assets/dpc-sequence1-neuron.svg"),
-                "keyframes": parse(include_str!("../../../assets/dpc-sequence1-neuron.keyframes.json")),
-            },
+            "schema": { "adapted": { "by": "dpc/neuron@1", "from": "/network" } },
             "nav": { "show": ["reverse", "pause", "reset", "plateau_ms"] }
         }
     })

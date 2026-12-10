@@ -16,7 +16,7 @@ from this repository.
 | `crates/gizmo-dpc` | The simulator: `DpcSvgGizmo` (pure SVG: neuron drawing + timeline), `DpcGizmo` (WebGPU explorer, feature `gpu`), and the packages (feature `package`): `dpc-svg`, whose `/network` block is a `dpc/network@1`, and `dpc` (the explorer). |
 | `editors/network/` | The network editor for `dpc/network@1` blocks, a module Studio runs in its page (`editor.js`). `gizmo-dpc` declares the folder in its Cargo.toml and offers the editor with its feature `editor`, so a Studio built with it (e.g. [gizmo-studio](https://github.com/jleugeri/gizmo-studio)) copies and serves it; it is not hosted on its own. |
 | `explorer/` | Second gizmo project: the WebGPU explorer (package `dpc`). |
-| `assets/` | Network presets, neuron drawings and keyframes (the demo instance uses `dpc-sequence1`). |
+| `assets/` | Network presets (the demo instance uses `dpc-sequence1`). The neuron is drawn from its network (`gizmo_dpc::drawing`): the network editor shows it, and `dpc-svg`'s drawing comes from it (adaptor `dpc/neuron@1`). |
 | `scripts/` | `publish-blog.sh` (bundle into the blog). |
 
 The crates depend on gizmos by git (`https://github.com/jleugeri/gizmos`); gizmos' Studio
@@ -50,6 +50,5 @@ running `gizmo dev`) or use the hosted Studio, which has `dpc-svg` built in.
 
 ## Next
 
-A neuron editor: draw the dendritic tree once and generate both the network (`/network`) and the
-matching drawing (`/views/schema`, through an adaptor `dpc/layout@1`), replacing hand-paired
-network and drawing.
+A neuron editor that edits the tree on the drawing itself (today the network editor's tables,
+with the drawing above them).

@@ -1,5 +1,6 @@
 // The network editor: an in-page editor (gizmos' docs/packages.md) for `dpc/network@1` blocks,
-// with one main view, `network` (inputs, compartments, synapses, and what readers may drag).
+// with one main view, `network`: the neuron as the package draws it (gizmo-dpc's `drawing`, the
+// drawing figures get too), then its inputs, compartments, synapses, and what readers may drag.
 
 import { networkEditor } from './network.js';
 
@@ -14,11 +15,24 @@ function style() {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./network.css', import.meta.url).href }));
 }
 
-export function open({ value, onChange }) {
+export function open({ value, onChange, draw: packageDraw }) {
   style();
   let cfg = structuredClone(value ?? {});
   let issues = [];
   const mounted = new Set();
+
+  // The neuron drawn from the network, or why it cannot be.
+  function neuron() {
+    const fig = document.createElement('div');
+    fig.className = 'dpc-net-neuron';
+    try {
+      fig.innerHTML = packageDraw('neuron', cfg);
+    } catch (e) {
+      fig.classList.add('dpc-net-error');
+      fig.textContent = `The neuron cannot be drawn: ${e.message || e}`;
+    }
+    return fig;
+  }
 
   function draw(el) {
     const y = el.scrollTop;
@@ -36,7 +50,7 @@ export function open({ value, onChange }) {
       li.textContent = (i.at ? `${i.at}: ` : '') + i.message;
       list.append(li);
     }
-    el.replaceChildren(box, list);
+    el.replaceChildren(neuron(), box, list);
     el.scrollTop = y;
   }
 

@@ -908,18 +908,20 @@ mod tests {
         assert_eq!(g.sim_res.soma_spike_count, 2);
         assert_eq!(g.sim_res.plateau_count, 4);
 
-        let kf_json = include_str!("../../../assets/dpc-neuron.keyframes.json");
-        g.configure_view("neuron", kf_json).unwrap();
+        // The neuron as drawn from its network (crate::drawing): Seg A is compartment 0.
+        let net: serde_json::Value = serde_json::from_str(net_json).unwrap();
+        let kf_json = crate::drawing::neuron(&net).unwrap().keyframes.to_string();
+        g.configure_view("neuron", &kf_json).unwrap();
 
         // Advance into Seg A plateau (~50 ms) and check evaluated Frame
         g.step(0.55);
         let neuron_patch = g.poll_view("neuron", false).unwrap();
-        assert!(neuron_patch.contains("\"seg-a-glow.opacity\":0.72"));
+        assert!(neuron_patch.contains("\"n0-glow.opacity\":\"0.720\""));
 
-        let kf = Keyframes::from_json(kf_json).unwrap();
+        let kf = Keyframes::from_json(&kf_json).unwrap();
         let frame = kf.eval(&g.neuron_state());
-        assert_eq!(frame.scalar("seg-a-glow.opacity"), Some(0.72));
-        assert_eq!(frame.scalar("seg-b-glow.opacity"), Some(0.0));
+        assert_eq!(frame.scalar("n0-glow.opacity"), Some(0.72));
+        assert_eq!(frame.scalar("n1-glow.opacity"), Some(0.0));
 
         // Timeline view emits retained scene on first poll, then frame-only on step
         let tl1 = g.poll_view("timeline", false).unwrap();
@@ -977,41 +979,43 @@ mod tests {
         assert_eq!(g.get_ui_value("playing"), Some(0.0));
     }
 
+    /// The keyframes of the neuron drawn from a network (crate::drawing).
+    fn drawn(net_json: &str) -> String {
+        let net: serde_json::Value = serde_json::from_str(net_json).unwrap();
+        crate::drawing::neuron(&net).unwrap().keyframes.to_string()
+    }
+
     #[test]
     fn all_four_blog_scenarios_load_and_poll() {
-        let scenarios: [(&str, &str, usize, usize); 4] = [
+        let scenarios: [(&str, usize, usize); 4] = [
             (
                 include_str!("../../../assets/dpc-coincidence1.network.json"),
-                include_str!("../../../assets/dpc-coincidence1-neuron.keyframes.json"),
                 0,
                 2,
             ),
             (
                 include_str!("../../../assets/dpc-coincidence2.network.json"),
-                include_str!("../../../assets/dpc-coincidence2-neuron.keyframes.json"),
                 2,
                 0,
             ),
             (
                 include_str!("../../../assets/dpc-sequence1.network.json"),
-                include_str!("../../../assets/dpc-sequence1-neuron.keyframes.json"),
                 2,
                 2,
             ),
             (
                 include_str!("../../../assets/dpc-sequence2.network.json"),
-                include_str!("../../../assets/dpc-neuron.keyframes.json"),
                 4,
                 2,
             ),
         ];
 
-        for (net_json, neuron_kf_json, exp_plateaus, exp_spikes) in scenarios {
+        for (net_json, exp_plateaus, exp_spikes) in scenarios {
             let mut g = DpcSvgGizmo::new();
             g.load_config(net_json).unwrap();
             assert_eq!(g.sim_res.plateau_count, exp_plateaus);
             assert_eq!(g.sim_res.soma_spike_count, exp_spikes);
-            g.configure_view("neuron", neuron_kf_json).unwrap();
+            g.configure_view("neuron", &drawn(net_json)).unwrap();
             assert!(g.poll_view("neuron", false).is_some());
             assert!(g.poll_view("timeline", false).is_some());
         }
@@ -1098,7 +1102,7 @@ mod tests {
         // Semantic views ("schema", "activity", "nav") all poll cleanly
         g.configure_view(
             "schema",
-            include_str!("../../../assets/dpc-neuron.keyframes.json"),
+            &drawn(include_str!("../../../assets/dpc-sequence2.network.json")),
         )
         .unwrap();
         assert!(g.poll_view("schema", false).is_some());

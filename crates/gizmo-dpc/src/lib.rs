@@ -1,3 +1,4 @@
+pub mod drawing;
 #[cfg(feature = "package")]
 pub mod package;
 mod sim;
