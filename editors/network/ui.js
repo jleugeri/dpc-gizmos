@@ -1,5 +1,4 @@
-// DOM helpers (a copy of gizmos' web/studio/editors/ui.js). `parseConfig` / `writeConfig` work
-// on a `ctx.inst.configText` (the block's JSON) and `ctx.commit()`.
+// DOM helpers for the network editor.
 
 /** `el('button', { type: 'button', class: 'x' }, ['text', child])` */
 export function el(tag, attrs = {}, children = []) {
@@ -22,21 +21,6 @@ export function el(tag, attrs = {}, children = []) {
 
 export function field(label, input) {
   return el('label', { class: 'studio-field' }, [label, input]);
-}
-
-/** Parse the instance config, or null (with a status message) if invalid. */
-export function parseConfig(ctx) {
-  try {
-    return JSON.parse(ctx.inst.configText || '{}');
-  } catch (err) {
-    ctx.setStatus(`Config JSON error: ${err.message}`, true);
-    return null;
-  }
-}
-
-export function writeConfig(ctx, cfg) {
-  ctx.inst.configText = JSON.stringify(cfg, null, 2);
-  ctx.commit({ config: true });
 }
 
 /**

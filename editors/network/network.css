@@ -1,20 +1,5 @@
-/* The network editor (rules from gizmos' Studio stylesheet). */
-:root {
-  --gizmo-bg: #ffffff;
-  --gizmo-surface: #f8fafc;
-  --gizmo-stage-bg: #0f172a;
-  --gizmo-border: #d8dee9;
-  --gizmo-text: #1e293b;
-  --gizmo-muted: #64748b;
-  --gizmo-accent: #2563eb;
-  --gizmo-grid: rgba(255, 255, 255, 0.16);
-  --gizmo-axis: rgba(255, 255, 255, 0.42);
-  --gizmo-tick: #f1f5f9;
-  --gizmo-label-halo: rgba(15, 23, 42, 0.85);
-  --gizmo-radius: 8px;
-  --gizmo-font: inherit;
-  --gizmo-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
+/* The network editor (editor.js), in Studio's page: Studio's --gizmo-* variables apply. */
+.dpc-net { padding: 0.75rem; font: 14px system-ui, sans-serif; }
 
 .studio-btn-row {
   display: flex;
@@ -89,3 +74,7 @@
   border-color: #dc2626;
   background: color-mix(in srgb, #dc2626 8%, var(--gizmo-bg));
 }
+
+.dpc-net-issues { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 12px; }
+.dpc-net-issues:empty { display: none; }
+.dpc-net-error { color: #dc2626; }

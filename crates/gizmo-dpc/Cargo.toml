@@ -9,9 +9,14 @@ default = ["gpu"]
 gpu = ["gizmo-core/gpu", "dep:wgpu", "dep:bytemuck", "gizmo-package?/gpu"]
 # The gizmo packages: `dpc-svg` (and with `gpu`, the explorer `dpc`).
 package = ["dep:gizmo-package", "dep:gizmo-components"]
-# The network editor's files (editors/network/), for a Studio that serves it. Leave it off in a
-# published runtime module.
+# Offer the network editor (its files: `package.metadata.gizmo` below), for a Studio. Leave it off
+# in a published runtime module.
 editor = ["package"]
+
+# The editors this crate brings (`gizmo_package::Editor`, by id): the folder a Studio's build copies
+# next to its module (e.g. gizmo-studio's scripts/copy-web.py), relative to this file.
+[package.metadata.gizmo.editors.dpc-network]
+path = "../../editors/network"
 
 [dependencies]
 bytemuck = { workspace = true, optional = true }

@@ -20,51 +20,24 @@ use crate::DpcSvgGizmo;
 /// The type of a network block.
 pub const NETWORK: &str = "dpc/network@1";
 
-/// The network editor (this repository's `editors/network/`), with its files (feature `editor`).
+/// The network editor (this repository's `editors/network/`, offered with feature `editor`; a
+/// Studio's build copies the folder, `package.metadata.gizmo` in Cargo.toml).
 pub const NETWORK_EDITOR: Editor = Editor {
     id: "dpc-network",
     label: "Network (dpc)",
     types: &[NETWORK],
-    entry: "index.html",
-    files: NETWORK_EDITOR_FILES,
+    module: "editor.js",
 };
-
-#[cfg(feature = "editor")]
-const NETWORK_EDITOR_FILES: &[(&str, &[u8])] = &[
-    (
-        "index.html",
-        include_bytes!("../../../editors/network/index.html"),
-    ),
-    (
-        "frame.js",
-        include_bytes!("../../../editors/network/frame.js"),
-    ),
-    (
-        "network.js",
-        include_bytes!("../../../editors/network/network.js"),
-    ),
-    (
-        "network.css",
-        include_bytes!("../../../editors/network/network.css"),
-    ),
-    (
-        "protocol.js",
-        include_bytes!("../../../editors/network/protocol.js"),
-    ),
-    ("ui.js", include_bytes!("../../../editors/network/ui.js")),
-];
-#[cfg(not(feature = "editor"))]
-const NETWORK_EDITOR_FILES: &[(&str, &[u8])] = &[];
 
 /// The network editor as a component (no blocks; it only brings the editor).
 struct NetworkEditor;
 
 impl Component for NetworkEditor {
     fn editors(&self) -> Vec<Editor> {
-        if NETWORK_EDITOR.files.is_empty() {
-            Vec::new()
-        } else {
+        if cfg!(feature = "editor") {
             vec![NETWORK_EDITOR]
+        } else {
+            Vec::new()
         }
     }
 }
@@ -77,6 +50,7 @@ pub fn svg_package() -> Package {
         "Dendritic plateau network",
         env!("CARGO_PKG_VERSION"),
     )
+    .description("A neuron with dendritic plateaus: edit its network and see it drawn next to a timeline of its spikes and plateaus.")
     .block(Block::opaque("/network", NETWORK, "Network").main())
     .component(NetworkEditor)
     .component(SvgView::new("schema").label("Neuron"))
@@ -129,6 +103,7 @@ fn demo() -> serde_json::Value {
 pub fn explorer_package() -> Package {
     use gizmo_components::gpu;
     Package::new("dpc", "Dendritic plateau explorer", env!("CARGO_PKG_VERSION"))
+        .description("The dendritic plateau network explorer, drawn with WebGPU.")
         .view(gpu("main").prop("aspect_ratio", "16 / 9"))
         .component(NavBar::new("nav"))
         .with_demo(

@@ -29,14 +29,14 @@ members = [".", "crates/gizmo-dpc"]
 exclude = ["explorer"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.7.0"
 edition = "2024"
 license = "MIT"
 authors = ["Johannes Leugering"]
 
 [workspace.dependencies]
-# gizmos crates, by git. gizmos' Studio depends on gizmo-dpc in turn and patches these back to its
-# own checkout. (Working on both side by side: patch them to it in a local .cargo/config.toml.)
+# gizmos crates, by git (the URL gizmo-studio, which depends on gizmo-dpc, uses too). Working on
+# both side by side: patch them to a local checkout in .cargo/config.toml (gitignored).
 gizmo-cli = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-components = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false }

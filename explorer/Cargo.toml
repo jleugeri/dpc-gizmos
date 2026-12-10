@@ -2,7 +2,7 @@
 # `gizmo` (src/bin/gizmo.rs) runs `gizmo dev`, `bundle`, … here.
 [package]
 name = "dpc-explorer"
-version = "0.1.0"
+version = "0.7.0"
 edition = "2024"
 license = "MIT"
 

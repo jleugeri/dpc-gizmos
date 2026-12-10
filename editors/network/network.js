@@ -1,7 +1,7 @@
-// The network editor: a `dpc/network@1` block (inputs, compartments, synapses) and which
-// interactions readers get. `frame.js` connects it to Studio.
+// The network editor's view: a `dpc/network@1` block (inputs, compartments, synapses) and which
+// interactions readers get. `editor.js` connects it to Studio.
 
-import { el, field, parseConfig, writeConfig, tableEditor } from './ui.js';
+import { el, field, tableEditor } from './ui.js';
 
 const FEATURES = [
   ['edit_input_spikes', 'Drag input spikes'],
@@ -14,17 +14,14 @@ function section(title, body) {
   return el('details', { class: 'studio-sub', open: true }, [el('summary', {}, title), body]);
 }
 
-/** `render(container, ctx)` draws the network in `ctx.inst.configText`. */
+/** `render(container, cfg, save)` draws the network `cfg`, edits it in place and calls `save()`. */
 export const networkEditor = {
-  render(container, ctx) {
-    const cfg = parseConfig(ctx);
-    if (!cfg) return;
+  render(container, cfg, save) {
     if (!Array.isArray(cfg.inputs) || !Array.isArray(cfg.nodes)) {
       container.append(el('div', { class: 'studio-hint' }, 'Not a network: it needs `inputs` and `nodes` lists.'));
       return;
     }
     cfg.synapses = cfg.synapses || [];
-    const save = () => writeConfig(ctx, cfg);
 
     const name = el('input', { type: 'text', value: cfg.name || '' });
     name.addEventListener('change', () => {
