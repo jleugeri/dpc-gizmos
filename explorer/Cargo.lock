@@ -101,7 +101,7 @@ dependencies = [
 
 [[package]]
 name = "dpc-explorer"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "gizmo-cli",
  "gizmo-dpc",
@@ -152,34 +152,27 @@ dependencies = [
 
 [[package]]
 name = "gizmo-author"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
- "gizmo-keyframes",
  "gizmo-timeline",
- "serde",
- "serde_json",
 ]
 
 [[package]]
 name = "gizmo-cli"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
- "gizmo-author",
  "gizmo-components",
- "gizmo-core",
- "gizmo-keyframes",
  "gizmo-package",
- "gizmo-timeline",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "gizmo-components"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
  "gizmo-author",
  "gizmo-keyframes",
@@ -191,8 +184,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-core"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
  "bytemuck",
  "js-sys",
@@ -206,7 +199,7 @@ dependencies = [
 
 [[package]]
 name = "gizmo-dpc"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "bytemuck",
  "gizmo-components",
@@ -221,8 +214,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-keyframes"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
  "serde",
  "serde_json",
@@ -230,8 +223,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-package"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
  "gizmo-core",
  "js-sys",
@@ -246,8 +239,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-timeline"
-version = "0.5.0"
-source = "git+https://github.com/jleugeri/gizmos#962e1faa7973a3d7c3c43868d1aaeb40dd37ac94"
+version = "0.7.0"
+source = "git+https://github.com/jleugeri/gizmos#cd303257d7af95f41ce317317469587e2ac6e9d1"
 dependencies = [
  "serde",
  "serde_json",
@@ -602,6 +595,8 @@ version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash",
+ "indexmap",
  "itoa",
  "memchr",
  "serde",
