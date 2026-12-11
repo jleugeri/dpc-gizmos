@@ -1,5 +1,5 @@
 {
-  "gizmo": "trace-player@0.10.0",
+  "gizmo": "trace-player@1.0.0",
   "caption": "Point-neuron coincidence detector: the soma fires only when a₁ and a₂ arrive within one PSP window. Drag an input lane to shift its spikes.",
   "layout": {
     "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",

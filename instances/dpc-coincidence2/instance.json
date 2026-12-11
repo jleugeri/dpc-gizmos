@@ -1,5 +1,5 @@
 {
-  "gizmo": "trace-player@0.10.0",
+  "gizmo": "trace-player@1.0.0",
   "caption": "Apical plateau potential: coincident inputs on segment A trigger a long-lasting plateau that primes the soma without causing a somatic spike on its own.",
   "layout": {
     "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",

@@ -101,7 +101,7 @@ dependencies = [
 
 [[package]]
 name = "dpc-gizmos"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "gizmo-cli",
  "gizmo-dpc",
@@ -153,16 +153,16 @@ dependencies = [
 
 [[package]]
 name = "gizmo-author"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "gizmo-timeline",
 ]
 
 [[package]]
 name = "gizmo-cli"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "gizmo-components",
  "gizmo-package",
@@ -172,8 +172,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-components"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "gizmo-author",
  "gizmo-keyframes",
@@ -185,8 +185,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-core"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "bytemuck",
  "js-sys",
@@ -200,7 +200,7 @@ dependencies = [
 
 [[package]]
 name = "gizmo-dpc"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "gizmo-components",
@@ -216,8 +216,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-keyframes"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "serde",
  "serde_json",
@@ -225,8 +225,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-package"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "gizmo-core",
  "js-sys",
@@ -241,8 +241,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-player"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "gizmo-author",
  "gizmo-components",
@@ -257,8 +257,8 @@ dependencies = [
 
 [[package]]
 name = "gizmo-timeline"
-version = "0.10.0"
-source = "git+https://github.com/jleugeri/gizmos#234530e3803e99da10065f7ae6c09d81fc995260"
+version = "1.0.0"
+source = "git+https://github.com/jleugeri/gizmos#8f12b3eda2fe2abe08113df16542074e1d1d4066"
 dependencies = [
  "serde",
  "serde_json",
