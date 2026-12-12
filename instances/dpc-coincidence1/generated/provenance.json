@@ -1,6 +1,6 @@
 {
   "package": "trace-player@1.0.0",
-  "fingerprint": "3c2c3b6170c7f946",
+  "fingerprint": "c3451651a1835550",
   "adapted": {
     "/trace": "dpc/simulate@1"
   }

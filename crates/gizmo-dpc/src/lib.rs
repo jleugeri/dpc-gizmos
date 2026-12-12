@@ -1,4 +1,5 @@
 pub mod drawing;
+pub mod morphology;
 #[cfg(feature = "package")]
 pub mod package;
 mod sim;

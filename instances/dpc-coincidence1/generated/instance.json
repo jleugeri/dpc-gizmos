@@ -12,17 +12,16 @@
       }
     }
   },
-  "network": {
-    "name": "Point Coincidence",
+  "dynamics": {
     "sim_duration_ms": 500.0,
-    "lane_count": 3,
-    "lane_keys": [
+    "lanes": [
       "syn_a1",
       "syn_a2",
       "soma"
     ],
     "inputs": [
       {
+        "id": "syn_a1",
         "label": "a₁",
         "color": [
           0.133,
@@ -31,10 +30,10 @@
         ],
         "first_ms": 39.0,
         "isi_ms": 150.0,
-        "duration_ms": 500.0,
-        "lane": 0
+        "duration_ms": 500.0
       },
       {
+        "id": "syn_a2",
         "label": "a₂",
         "color": [
           0.082,
@@ -43,42 +42,34 @@
         ],
         "first_ms": 40.0,
         "isi_ms": 100.0,
-        "duration_ms": 500.0,
-        "lane": 1
+        "duration_ms": 500.0
       }
     ],
-    "nodes": [
+    "compartments": [
       {
+        "id": "soma",
         "label": "Soma",
         "color": [
           0.961,
           0.62,
           0.043
         ],
+        "is_soma": true,
         "syn_threshold": 2.0,
         "branch_threshold": 0.0,
-        "plateau_duration": 5.0,
-        "parent": null,
-        "is_soma": true,
-        "lane": 2
+        "plateau_duration": 5.0
       }
     ],
     "synapses": [
       {
-        "source": {
-          "type": "input",
-          "index": 0
-        },
-        "target": 0,
+        "from": "syn_a1",
+        "to": "soma",
         "weight": 1.0,
         "psp_duration": 3.0
       },
       {
-        "source": {
-          "type": "input",
-          "index": 1
-        },
-        "target": 0,
+        "from": "syn_a2",
+        "to": "soma",
         "weight": 1.0,
         "psp_duration": 3.0
       }
@@ -110,7 +101,11 @@
           189.0,
           339.0,
           489.0
-        ]
+        ],
+        "drag": {
+          "edges": true,
+          "trace": true
+        }
       },
       {
         "id": "syn_a2",
@@ -130,7 +125,11 @@
           240.0,
           340.0,
           440.0
-        ]
+        ],
+        "drag": {
+          "edges": true,
+          "trace": true
+        }
       },
       {
         "id": "soma",

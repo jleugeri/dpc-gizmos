@@ -1,0 +1,113 @@
+/* DPC Morphology editor (editors/morphology/editor.js). */
+.dpc-m-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.dpc-m-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ps-bd, #cbd5e1);
+}
+
+.dpc-m-bar button.on {
+  border-color: var(--ps-acc, #2563eb);
+  background: color-mix(in srgb, var(--ps-acc, #2563eb) 14%, Canvas);
+}
+
+.dpc-m-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ps-dim, #64748b);
+}
+
+.dpc-m-canvas {
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: auto;
+}
+
+.dpc-m-canvas svg {
+  max-width: 100%;
+  max-height: 62vh;
+  height: auto;
+  user-select: none;
+}
+
+.dpc-m-canvas svg [data-comp] {
+  cursor: grab;
+}
+
+.dpc-m-canvas.add-syn svg [data-comp] {
+  cursor: crosshair;
+}
+
+.dpc-m-canvas svg [data-input] {
+  cursor: pointer;
+}
+
+.dpc-m-canvas svg [data-comp].dpc-sel,
+.dpc-m-canvas svg [data-input].dpc-sel {
+  filter: drop-shadow(0 0 3px var(--ps-acc, #2563eb));
+}
+
+.dpc-m-issues {
+  margin: 0;
+  padding: 0 10px 6px;
+  list-style: none;
+  font-size: 12px;
+}
+
+.dpc-m-issues li.err {
+  color: #dc2626;
+}
+
+.dpc-m-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: 12px/1.4 system-ui, sans-serif;
+}
+
+.dpc-m-side label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--ps-dim, #64748b);
+}
+
+.dpc-m-side input[type="text"],
+.dpc-m-side select {
+  font: 12px/1.3 inherit;
+  padding: 3px 6px;
+}
+
+.dpc-m-check {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 6px;
+  color: CanvasText !important;
+  font-size: 12px !important;
+}
+
+.dpc-m-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dpc-m-danger {
+  color: #dc2626;
+}

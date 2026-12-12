@@ -16,8 +16,11 @@ editor = ["package"]
 
 # The editors this crate brings (`gizmo_package::Editor`, by id): the folder a Studio's build copies
 # next to its module (e.g. gizmo-studio's scripts/copy-web.py), relative to this file.
-[package.metadata.gizmo.editors.dpc-network]
-path = "../../editors/network"
+[package.metadata.gizmo.editors.dpc-morphology]
+path = "../../editors/morphology"
+
+[package.metadata.gizmo.editors.dpc-dynamics]
+path = "../../editors/dynamics"
 
 [dependencies]
 bytemuck = { workspace = true, optional = true }

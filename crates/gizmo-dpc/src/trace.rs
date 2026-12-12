@@ -1,42 +1,335 @@
-//! A network's simulation as a trace (`gizmo_timeline::TraceSet`), for the trace player: one
-//! channel per timeline lane, named by the network's `lane_keys` (the drawing's keys), so the same
-//! network makes the neuron drawing and the trace that drives it.
+//! Simulation dynamics (`dpc/dynamics@1`) -> `TraceSet` (`player/trace@1`).
 //!
-//! - an input's lane: its spikes, as events (readers may drag them);
-//! - a compartment's lane: its plateaus (the soma's: its spikes), as intervals;
-//! - a marker at each somatic spike.
-//!
-//! [`feedback`] takes a reader's edit of the trace (moved input spikes) and the [`knobs`] (plateau
-//! and PSP durations) back into the network, so the page simulates it again
-//! ([`gizmo_package::live_adaptor`]).
+//! Works standalone (for example with a hand-drawn SVG) or paired with `dpc/morphology@1`
+//! (compartments and inputs come from `/morphology`, merged by `id` with `/dynamics`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use gizmo_core::ParamSpec;
-use gizmo_timeline::{StopMarker, TraceChannel, TraceKind, TraceSet};
-use serde_json::Value;
+use gizmo_timeline::{StopMarker, TraceChannel, TraceDrag, TraceKind, TraceSet};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
-use crate::sim::{DpcNetwork, PulseKind, simulate};
+use crate::morphology::check_morphology;
+use crate::sim::{DpcNetwork, InputDef, NodeDef, PulseKind, SynSource, SynapseDef, simulate};
 
-/// The network block's simulator part and its lanes' keys (the rest of the block is ignored).
-#[derive(serde::Deserialize)]
-struct NetworkBlock {
-    #[serde(flatten)]
-    network: DpcNetwork,
-    #[serde(default)]
-    lane_keys: Vec<String>,
+fn default_dur() -> f32 {
+    500.0
 }
 
-fn parse(v: &Value) -> Result<NetworkBlock, String> {
-    serde_json::from_value(v.clone()).map_err(|e| format!("not a dpc network: {e}"))
+fn default_comp_color() -> [f32; 3] {
+    [0.149, 0.635, 0.412]
 }
 
-/// Whether `v` is a network the simulator takes (else what is wrong).
-pub fn check(v: &Value) -> Result<(), String> {
-    parse(v).map(|_| ())
+fn default_input_color() -> [f32; 3] {
+    [0.133, 0.773, 0.369]
 }
 
-/// Lane `lane`'s channel id: its key in the drawing, else `lane_<n>`.
+fn default_syn_thresh() -> f32 {
+    2.0
+}
+
+fn default_plateau() -> f32 {
+    100.0
+}
+
+fn default_conductance() -> f32 {
+    1.0
+}
+
+fn default_weight() -> f32 {
+    1.0
+}
+
+fn default_psp() -> f32 {
+    3.0
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DynamicInput {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<[f32; 3]>,
+    pub first_ms: f32,
+    pub isi_ms: f32,
+    pub duration_ms: f32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub spikes: Option<Vec<f32>>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DynamicCompartment {
+    pub id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub color: Option<[f32; 3]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
+    pub is_soma: bool,
+    #[serde(default = "default_syn_thresh")]
+    pub syn_threshold: f32,
+    pub branch_threshold: f32,
+    pub inh_threshold: f32,
+    #[serde(default = "default_plateau")]
+    pub plateau_duration: f32,
+    #[serde(default = "default_conductance")]
+    pub conductance: f32,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DynamicSynapse {
+    pub from: String,
+    pub to: String,
+    #[serde(default = "default_weight")]
+    pub weight: f32,
+    #[serde(default = "default_psp")]
+    pub psp_duration: f32,
+    pub delay_ms: f32,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Dynamics {
+    #[serde(default = "default_dur")]
+    pub sim_duration_ms: f32,
+    pub inputs: Vec<DynamicInput>,
+    pub compartments: Vec<DynamicCompartment>,
+    pub synapses: Vec<DynamicSynapse>,
+    pub lanes: Vec<String>,
+}
+
+fn parse_dynamics(v: &Value) -> Result<Dynamics, String> {
+    serde_json::from_value(v.clone()).map_err(|e| format!("not a dpc simulation: {e}"))
+}
+
+/// Resolve `dpc/dynamics@1` (optionally paired with `dpc/morphology@1`) into a `DpcNetwork` and
+/// ordered `lane_keys`.
+pub fn resolve_network(
+    dyn_val: &Value,
+    morph_val: Option<&Value>,
+) -> Result<(DpcNetwork, Vec<String>), String> {
+    let dyn_cfg = parse_dynamics(dyn_val)?;
+    let dur = dyn_cfg.sim_duration_ms.max(1.0);
+    let dyn_inps: HashMap<&str, &DynamicInput> = dyn_cfg
+        .inputs
+        .iter()
+        .map(|i| (i.id.as_str(), i))
+        .collect();
+    let dyn_comps: HashMap<&str, &DynamicCompartment> = dyn_cfg
+        .compartments
+        .iter()
+        .map(|c| (c.id.as_str(), c))
+        .collect();
+
+    struct CompSpec {
+        id: String,
+        label: String,
+        color: [f32; 3],
+        parent: Option<String>,
+        is_soma: bool,
+    }
+    struct InpSpec {
+        id: String,
+        label: String,
+        color: [f32; 3],
+        target: Option<String>,
+    }
+
+    let (name, comp_specs, inp_specs): (String, Vec<CompSpec>, Vec<InpSpec>) =
+        if let Some(mv) = morph_val {
+            let m = check_morphology(mv)?;
+            (
+                if m.name.is_empty() {
+                    "DPC".into()
+                } else {
+                    m.name
+                },
+                m.compartments
+                    .into_iter()
+                    .map(|c| CompSpec {
+                        id: c.id,
+                        label: c.label,
+                        color: c.color,
+                        parent: c.parent,
+                        is_soma: c.is_soma,
+                    })
+                    .collect(),
+                m.inputs
+                    .into_iter()
+                    .map(|i| InpSpec {
+                        id: i.id,
+                        label: i.label,
+                        color: i.color,
+                        target: Some(i.target),
+                    })
+                    .collect(),
+            )
+        } else {
+            if dyn_cfg.compartments.is_empty() {
+                return Err("the simulation has no compartments".into());
+            }
+            (
+                "DPC".into(),
+                dyn_cfg
+                    .compartments
+                    .iter()
+                    .map(|c| CompSpec {
+                        id: c.id.clone(),
+                        label: c.label.clone().unwrap_or_else(|| c.id.clone()),
+                        color: c.color.unwrap_or_else(default_comp_color),
+                        parent: c.parent.clone(),
+                        is_soma: c.is_soma,
+                    })
+                    .collect(),
+                dyn_cfg
+                    .inputs
+                    .iter()
+                    .map(|i| InpSpec {
+                        id: i.id.clone(),
+                        label: i.label.clone().unwrap_or_else(|| i.id.clone()),
+                        color: i.color.unwrap_or_else(default_input_color),
+                        target: None,
+                    })
+                    .collect(),
+            )
+        };
+
+    // Deterministic lane order: explicit `dyn_cfg.lanes` first, then any remaining ids.
+    let mut all_ids: Vec<String> = inp_specs
+        .iter()
+        .map(|i| i.id.clone())
+        .chain(comp_specs.iter().map(|c| c.id.clone()))
+        .collect();
+    let mut lane_keys: Vec<String> = dyn_cfg
+        .lanes
+        .iter()
+        .filter(|id| all_ids.contains(id))
+        .cloned()
+        .collect();
+    for id in all_ids.drain(..) {
+        if !lane_keys.contains(&id) {
+            lane_keys.push(id);
+        }
+    }
+    let lane_of = |id: &str| lane_keys.iter().position(|k| k == id).unwrap_or(0);
+
+    let comp_idx: HashMap<&str, usize> = comp_specs
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (c.id.as_str(), i))
+        .collect();
+    let inp_idx: HashMap<&str, usize> = inp_specs
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (c.id.as_str(), i))
+        .collect();
+
+    let mut inputs = Vec::with_capacity(inp_specs.len());
+    for spec in &inp_specs {
+        let d = dyn_inps.get(spec.id.as_str()).copied();
+        let mut def = InputDef {
+            label: d
+                .and_then(|x| x.label.clone())
+                .unwrap_or_else(|| spec.label.clone()),
+            color: d.and_then(|x| x.color).unwrap_or(spec.color),
+            first_ms: d.map(|x| x.first_ms).unwrap_or(50.0),
+            isi_ms: d.map(|x| x.isi_ms).unwrap_or(0.0),
+            duration_ms: d.map(|x| x.duration_ms).unwrap_or(dur),
+            lane: lane_of(&spec.id),
+            schematic_x: 0.0,
+            spikes: d.and_then(|x| x.spikes.clone()),
+        };
+        def.spikes = Some(def.resolved_spikes(dur));
+        inputs.push(def);
+    }
+
+    let mut nodes = Vec::with_capacity(comp_specs.len());
+    for spec in &comp_specs {
+        let d = dyn_comps.get(spec.id.as_str()).copied();
+        let parent = spec
+            .parent
+            .as_deref()
+            .and_then(|p| comp_idx.get(p).copied());
+        nodes.push(NodeDef {
+            label: d
+                .and_then(|x| x.label.clone())
+                .unwrap_or_else(|| spec.label.clone()),
+            color: d.and_then(|x| x.color).unwrap_or(spec.color),
+            syn_threshold: d.map(|x| x.syn_threshold).unwrap_or(default_syn_thresh()),
+            branch_threshold: d.map(|x| x.branch_threshold).unwrap_or(0.0),
+            inh_threshold: d.map(|x| x.inh_threshold).unwrap_or(0.0),
+            plateau_duration: d
+                .map(|x| x.plateau_duration)
+                .unwrap_or(if spec.is_soma { 5.0 } else { default_plateau() }),
+            conductance: d.map(|x| x.conductance).unwrap_or(default_conductance()),
+            parent,
+            is_soma: spec.is_soma,
+            lane: lane_of(&spec.id),
+            schematic_x: 0.0,
+        });
+    }
+
+    let mut synapses = Vec::new();
+    // Explicit synapses from dynamics.
+    for s in &dyn_cfg.synapses {
+        let Some(&target) = comp_idx.get(s.to.as_str()) else {
+            continue;
+        };
+        let source = if let Some(&i) = inp_idx.get(s.from.as_str()) {
+            SynSource::Input(i)
+        } else if let Some(&n) = comp_idx.get(s.from.as_str()) {
+            SynSource::Node(n)
+        } else {
+            continue;
+        };
+        synapses.push(SynapseDef {
+            source,
+            target,
+            weight: s.weight,
+            psp_duration: s.psp_duration,
+            delay_ms: s.delay_ms,
+        });
+    }
+    // When morphology defines an input->target that has no explicit entry in dynamics.synapses,
+    // synthesize a default excitatory synapse so new synapses in Neuron simulate immediately.
+    if morph_val.is_some() {
+        for (i, spec) in inp_specs.iter().enumerate() {
+            if let Some(t_id) = &spec.target
+                && let Some(&target) = comp_idx.get(t_id.as_str())
+            {
+                let has = synapses
+                    .iter()
+                    .any(|s| s.source == SynSource::Input(i) && s.target == target);
+                if !has {
+                    synapses.push(SynapseDef {
+                        source: SynSource::Input(i),
+                        target,
+                        weight: default_weight(),
+                        psp_duration: default_psp(),
+                        delay_ms: 0.0,
+                    });
+                }
+            }
+        }
+    }
+
+    let net = DpcNetwork {
+        name,
+        sim_duration_ms: dur,
+        inputs,
+        nodes,
+        synapses,
+        lane_count: lane_keys.len().max(1),
+    };
+    Ok((net, lane_keys))
+}
+
 fn lane_id(keys: &[String], lane: usize) -> String {
     keys.get(lane)
         .filter(|k| !k.is_empty())
@@ -48,21 +341,12 @@ fn rgba(c: [f32; 3]) -> [f32; 4] {
     [c[0], c[1], c[2], 1.0]
 }
 
-/// Simulate the network block `v` and record it as a trace (in ms).
-pub fn simulate_trace(v: &Value) -> Result<TraceSet, String> {
-    let NetworkBlock {
-        mut network,
-        lane_keys,
-    } = parse(v)?;
+/// Simulate `dynamics` (optionally backed by `morphology`) into a `TraceSet` (ms).
+pub fn simulate_dynamics(dyn_val: &Value, morph_val: Option<&Value>) -> Result<TraceSet, String> {
+    let (network, lane_keys) = resolve_network(dyn_val, morph_val)?;
     let dur = network.sim_duration_ms.max(1.0);
-    for inp in &mut network.inputs {
-        inp.spikes = Some(inp.resolved_spikes(dur));
-    }
     let res = simulate(&network);
-
-    // No sampled channels: every lane holds times (input spikes, plateaus).
     let times = vec![0.0, dur];
-
     let lanes = network.lane_count.max(1);
     let mut channels = Vec::new();
     for lane in 0..lanes {
@@ -79,9 +363,13 @@ pub fn simulate_trace(v: &Value) -> Result<TraceSet, String> {
                 events: inp.spikes.clone().unwrap_or_default(),
                 spans: Vec::new(),
                 look: Default::default(),
+                drag: TraceDrag {
+                    edges: true,
+                    pulses: false,
+                    trace: true,
+                },
             });
         } else if let Some(node) = network.nodes.iter().find(|n| n.lane == lane) {
-            // Its plateaus (the soma's: its spikes), as intervals: filled bars.
             let spans = res
                 .pulses
                 .iter()
@@ -101,6 +389,7 @@ pub fn simulate_trace(v: &Value) -> Result<TraceSet, String> {
                 events: Vec::new(),
                 spans,
                 look: Default::default(),
+                drag: Default::default(),
             });
         }
     }
@@ -130,16 +419,17 @@ pub fn simulate_trace(v: &Value) -> Result<TraceSet, String> {
     })
 }
 
-/// The sliders a reader gets for a network: the dendrites' plateau duration and the synapses'
-/// PSP duration, starting at the network's (its first dendrite's, its first synapse's).
-pub fn knobs(source: &Value) -> Vec<ParamSpec> {
-    let Ok(block) = parse(source) else {
+pub const PLATEAU: &str = "plateau_ms";
+pub const PSP: &str = "psp_ms";
+
+/// Reader sliders for `dpc/dynamics@1`.
+pub fn knobs_dynamics(source: &Value) -> Vec<ParamSpec> {
+    let Ok(cfg) = parse_dynamics(source) else {
         return Vec::new();
     };
-    let net = &block.network;
     let mut out = Vec::new();
-    if let Some(d) = net
-        .nodes
+    if let Some(d) = cfg
+        .compartments
         .iter()
         .find(|n| !n.is_soma)
         .map(|n| n.plateau_duration)
@@ -148,93 +438,104 @@ pub fn knobs(source: &Value) -> Vec<ParamSpec> {
             PLATEAU, "Plateau", 15.0, 220.0, 5.0, "ms", d,
         ));
     }
-    if let Some(d) = net.synapses.first().map(|s| s.psp_duration) {
+    if let Some(d) = cfg.synapses.first().map(|s| s.psp_duration) {
         out.push(ParamSpec::float(PSP, "PSP", 1.0, 15.0, 0.5, "ms", d));
     }
     out
 }
 
-/// [`knobs`]' ids.
-pub const PLATEAU: &str = "plateau_ms";
-pub const PSP: &str = "psp_ms";
-
-/// The network block `source` with the input spikes of the trace `edited` (a reader moved
-/// them), each input taking the events of its lane's channel, and the [`knobs`]' values.
-pub fn feedback(
+/// Apply reader timeline edits + knob values back onto `dpc/dynamics@1`.
+pub fn feedback_dynamics(
     source: &Value,
     edited: &Value,
     knobs: &BTreeMap<String, f32>,
 ) -> Result<Value, String> {
-    let block = parse(source)?;
+    let mut cfg = parse_dynamics(source)?;
     let trace: TraceSet = serde_json::from_value(edited.clone()).map_err(|e| e.to_string())?;
-    let mut out = source.clone();
-    let inputs = out
-        .get_mut("inputs")
-        .and_then(Value::as_array_mut)
-        .ok_or("the network has no inputs")?;
-    for (i, inp) in block.network.inputs.iter().enumerate() {
-        let id = lane_id(&block.lane_keys, inp.lane);
-        if let Some(ch) = trace
-            .channels
-            .iter()
-            .find(|c| c.id == id && c.kind == TraceKind::Events)
-        {
-            inputs[i]["spikes"] = serde_json::json!(ch.events);
+    for ch in &trace.channels {
+        if ch.kind != TraceKind::Events {
+            continue;
+        }
+        if let Some(inp) = cfg.inputs.iter_mut().find(|i| i.id == ch.id) {
+            inp.spikes = Some(ch.events.clone());
+        } else {
+            cfg.inputs.push(DynamicInput {
+                id: ch.id.clone(),
+                duration_ms: cfg.sim_duration_ms,
+                spikes: Some(ch.events.clone()),
+                ..Default::default()
+            });
         }
     }
-    let set_all =
-        |out: &mut Value, list: &str, field: &str, v: f32, keep: &dyn Fn(&Value) -> bool| {
-            for item in out
-                .get_mut(list)
-                .and_then(Value::as_array_mut)
-                .into_iter()
-                .flatten()
-            {
-                if keep(item) {
-                    item[field] = serde_json::json!(v);
-                }
-            }
-        };
     if let Some(&v) = knobs.get(PLATEAU) {
-        let dendrite = |n: &Value| !n["is_soma"].as_bool().unwrap_or(false);
-        set_all(&mut out, "nodes", "plateau_duration", v, &dendrite);
+        for c in &mut cfg.compartments {
+            if !c.is_soma {
+                c.plateau_duration = v;
+            }
+        }
     }
     if let Some(&v) = knobs.get(PSP) {
-        set_all(&mut out, "synapses", "psp_duration", v, &|_| true);
+        for s in &mut cfg.synapses {
+            s.psp_duration = v;
+        }
     }
-    Ok(out)
+    serde_json::to_value(cfg).map_err(|e| e.to_string())
+}
+
+/// Starter `dpc/dynamics@1` matching `example_morphology()` (Sequence A -> B).
+pub fn example_dynamics() -> Value {
+    json!({
+        "sim_duration_ms": 500.0,
+        "lanes": ["syn_a1", "syn_a2", "seg_a", "syn_b1", "syn_b2", "soma"],
+        "inputs": [
+            { "id": "syn_a1", "first_ms": 39.0, "isi_ms": 150.0, "duration_ms": 500.0 },
+            { "id": "syn_a2", "first_ms": 40.0, "isi_ms": 100.0, "duration_ms": 500.0 },
+            { "id": "syn_b1", "first_ms": 99.0, "isi_ms": 150.0, "duration_ms": 500.0 },
+            { "id": "syn_b2", "first_ms": 100.0, "isi_ms": 100.0, "duration_ms": 500.0 }
+        ],
+        "compartments": [
+            {
+                "id": "seg_a",
+                "syn_threshold": 2.0,
+                "branch_threshold": 0.0,
+                "plateau_duration": 100.0,
+                "is_soma": false
+            },
+            {
+                "id": "soma",
+                "syn_threshold": 2.0,
+                "branch_threshold": 1.0,
+                "plateau_duration": 5.0,
+                "is_soma": true
+            }
+        ],
+        "synapses": [
+            { "from": "syn_a1", "to": "seg_a", "weight": 1.0, "psp_duration": 3.0 },
+            { "from": "syn_a2", "to": "seg_a", "weight": 1.0, "psp_duration": 3.0 },
+            { "from": "syn_b1", "to": "soma", "weight": 1.0, "psp_duration": 3.0 },
+            { "from": "syn_b2", "to": "soma", "weight": 1.0, "psp_duration": 3.0 }
+        ]
+    })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn sequence() -> Value {
-        let doc: Value = serde_json::from_str(include_str!(
-            "../../../instances/dpc-sequence1/instance.json"
-        ))
-        .unwrap();
-        doc["network"].clone()
-    }
-
-    fn soma_spikes(t: &TraceSet) -> usize {
-        t.markers.len()
-    }
+    use crate::morphology::example_morphology;
 
     #[test]
-    fn the_sequence_fires_in_order_and_not_reversed() {
-        let net = sequence();
-        let t = simulate_trace(&net).unwrap();
+    fn sequence_fires_in_order_and_silences_when_reversed_or_short_plateau() {
+        let morph = example_morphology();
+        let dyn_val = example_dynamics();
+        let t = simulate_dynamics(&dyn_val, Some(&morph)).unwrap();
         let ids: Vec<&str> = t.channels.iter().map(|c| c.id.as_str()).collect();
         assert_eq!(
             ids,
             ["syn_a1", "syn_a2", "seg_a", "syn_b1", "syn_b2", "soma"]
         );
-        assert_eq!(t.channels[0].kind, TraceKind::Events);
-        assert!(!t.channels[0].events.is_empty());
-        assert!(soma_spikes(&t) > 0, "A then B: the soma fires");
-        // A reader moves the b inputs before the a inputs: taken back into the network and
-        // simulated again, the soma stays silent.
+        assert!(t.channels[0].drag.edges && t.channels[0].drag.trace);
+        assert!(t.markers.len() == 2, "A then B: soma fires twice");
+
         let mut edited = t.clone();
         for c in &mut edited.channels {
             match c.id.as_str() {
@@ -243,32 +544,28 @@ mod tests {
                 _ => {}
             }
         }
-        let back = feedback(
-            &net,
+        let back = feedback_dynamics(
+            &dyn_val,
             &serde_json::to_value(&edited).unwrap(),
             &BTreeMap::new(),
         )
         .unwrap();
-        assert_eq!(
-            back["inputs"][0]["spikes"][0],
-            serde_json::json!(edited.channels[0].events[0])
-        );
-        let again = simulate_trace(&back).unwrap();
-        assert_eq!(soma_spikes(&again), 0, "B then A: no spike");
-    }
+        let again = simulate_dynamics(&back, Some(&morph)).unwrap();
+        assert_eq!(again.markers.len(), 0, "B then A: silent");
 
-    #[test]
-    fn a_short_plateau_silences_the_sequence() {
-        let net = sequence();
-        let ids: Vec<String> = knobs(&net).into_iter().map(|k| k.id).collect();
-        assert_eq!(ids, [PLATEAU, PSP]);
-        let t = serde_json::to_value(simulate_trace(&net).unwrap()).unwrap();
-        let with = |v: f32| {
-            let knobs = BTreeMap::from([(PLATEAU.to_string(), v)]);
-            soma_spikes(&simulate_trace(&feedback(&net, &t, &knobs).unwrap()).unwrap())
-        };
-        assert!(with(150.0) > 0);
-        // B comes ~60 ms after A: a 15 ms plateau is over by then.
-        assert_eq!(with(15.0), 0);
+        let knobs = BTreeMap::from([(PLATEAU.to_string(), 15.0)]);
+        let short = feedback_dynamics(
+            &dyn_val,
+            &serde_json::to_value(&t).unwrap(),
+            &knobs,
+        )
+        .unwrap();
+        assert_eq!(
+            simulate_dynamics(&short, Some(&morph))
+                .unwrap()
+                .markers
+                .len(),
+            0
+        );
     }
 }

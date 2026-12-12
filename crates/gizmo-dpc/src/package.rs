@@ -1,49 +1,49 @@
 //! The dpc gizmo parts (gizmos' `docs/packages.md`).
 //!
-//! A network (`dpc/network@1`) is the simulator's network (inputs, compartments, synapses) plus
-//! `lane_keys`, the drawing's key for each timeline lane. [`DpcNetwork`] makes it a source any
-//! gizmo can generate from, as a schematic is: the neuron drawing (`dpc/neuron@1`, `/network` →
-//! `/views/schema`, [`crate::drawing`]) and, in a trace player, its simulation as a trace
-//! (`dpc/simulate@1`, `/network` → `/trace`, [`crate::trace`]), simulated again in the page when a
-//! reader drags input spikes or moves a knob. Its editor is the network editor
-//! ([`NETWORK_EDITOR`]); with feature `editor` it comes with the component, so a Studio built
-//! with it serves the editor itself.
-//!
-//! | Package | Blocks | Views |
-//! |---|---|---|
-//! | `dpc` (feature `gpu`) | `/views/nav` | the WebGPU explorer |
+//! Two generators:
+//! - `dpc/morphology@1` (`/morphology`, optional): compartments, tree (`parent`), and input
+//!   synapses. Produces `/views/schema` via `dpc/neuron@1` ([`crate::drawing`]).
+//! - `dpc/dynamics@1` (`/dynamics`, optional, trace player): spike trains, thresholds, plateaus,
+//!   synapse weights/PSPs, and lane order. Produces `/trace` via `dpc/simulate@1`
+//!   ([`crate::trace`]), reading `/morphology` if present or standalone when absent.
 
-use gizmo_components::KEYED_SVG;
 use std::sync::Arc;
 
+use gizmo_components::KEYED_SVG;
 use gizmo_package::{
     Adaptor, Block, Component, DrawFn, Editor, Instance, Interface, Issue, adaptor, live_adaptor,
 };
 use serde_json::Value;
 
-/// The type of a network block.
-pub const NETWORK: &str = "dpc/network@1";
+/// Neuron morphology block type.
+pub const MORPHOLOGY: &str = "dpc/morphology@1";
 
-/// The network editor (this repository's `editors/network/`, offered with feature `editor`; a
-/// Studio's build copies the folder, `package.metadata.gizmo` in Cargo.toml).
-pub const NETWORK_EDITOR: Editor = Editor {
-    id: "dpc-network",
-    label: "Network (dpc)",
-    types: &[NETWORK],
+/// Simulation dynamics block type.
+pub const DYNAMICS: &str = "dpc/dynamics@1";
+
+/// The morphology editor (`editors/morphology/`).
+pub const MORPHOLOGY_EDITOR: Editor = Editor {
+    id: "dpc-morphology",
+    label: "Neuron (dpc)",
+    types: &[MORPHOLOGY],
     module: "editor.js",
 };
 
-/// The trace a network's simulation makes (`dpc/simulate@1`: `/network` → `/trace`): the input
-/// spikes, the compartments' plateaus, the somatic spikes ([`crate::trace`]). Live: when a reader
-/// drags input spikes in the page, the network is simulated again.
+/// The simulation dynamics editor (`editors/dynamics/`).
+pub const DYNAMICS_EDITOR: Editor = Editor {
+    id: "dpc-dynamics",
+    label: "Simulation (dpc)",
+    types: &[DYNAMICS],
+    module: "editor.js",
+};
+
+/// The trace a simulation makes (`dpc/simulate@1`: `/dynamics` -> `/trace`).
 pub const SIMULATE: &str = "dpc/simulate@1";
 
 /// The trace player's trace type (gizmo-player's `TRACE`).
 const TRACE: &str = "player/trace@1";
 
-/// A network as a source any gizmo can generate from, as a schematic is: the network block
-/// (`/network`, optional; with the network editor), from which the drawing (`/views/schema`,
-/// `dpc/neuron@1`) and, in a trace player, the trace (`/trace`, [`SIMULATE`]) are generated.
+/// A DPC neuron + simulation as generators any gizmo can use.
 pub struct DpcNetwork {
     trace: bool,
     examples: bool,
@@ -58,7 +58,7 @@ impl DpcNetwork {
         }
     }
 
-    /// The drawing and the trace (the trace player).
+    /// Both the neuron drawing and the simulated trace (trace player).
     pub fn drawing_and_trace() -> Self {
         Self {
             trace: true,
@@ -66,29 +66,27 @@ impl DpcNetwork {
         }
     }
 
-    /// … bringing the blog's four figures as examples (trace player only): where instances are
-    /// made (Studio, `gizmo new`), not in a page's module.
+    /// Include the blog's four figures as examples (trace player only).
     pub fn with_examples(mut self) -> Self {
         self.examples = self.trace;
         self
     }
 }
 
-/// The network a new network block starts with (when a gizmo first generates from one): the
-/// sequence A → B.
-pub fn example_network() -> Value {
-    let doc: Value = serde_json::from_str(include_str!(
-        "../../../instances/dpc-sequence1/instance.json"
-    ))
-    .expect("an example instance");
-    doc["network"].clone()
+/// Starter morphology (Sequence A -> B).
+pub fn example_morphology() -> Value {
+    crate::morphology::example_morphology()
+}
+
+/// Starter dynamics (Sequence A -> B).
+pub fn example_dynamics() -> Value {
+    crate::trace::example_dynamics()
 }
 
 /// The figures (dpc-gizmos' own instances): `(id, label, instance document)`.
 pub fn examples() -> Vec<(String, String, Value)> {
     let doc = |s: &str| -> Value {
         let mut v: Value = serde_json::from_str(s).expect("an example instance");
-        // The package sets its own.
         v.as_object_mut().expect("an object").remove("gizmo");
         v
     };
@@ -119,19 +117,27 @@ pub fn examples() -> Vec<(String, String, Value)> {
     .collect()
 }
 
-fn neuron_drawing(net: &serde_json::Value) -> Result<serde_json::Value, Vec<Issue>> {
-    crate::drawing::neuron(net)
+fn neuron_drawing(morph: &Value) -> Result<Value, Vec<Issue>> {
+    crate::drawing::neuron(morph)
         .map(crate::drawing::Neuron::keyed_svg)
         .map_err(|e| vec![Issue::error("", e)])
 }
 
 impl Component for DpcNetwork {
     fn blocks(&self) -> Vec<Block> {
-        vec![
-            Block::opaque("/network", NETWORK, "Network")
+        let mut out = vec![
+            Block::opaque("/morphology", MORPHOLOGY, "Neuron")
                 .optional()
-                .default_value(example_network()),
-        ]
+                .default_value(example_morphology()),
+        ];
+        if self.trace {
+            out.push(
+                Block::opaque("/dynamics", DYNAMICS, "Simulation")
+                    .optional()
+                    .default_value(example_dynamics()),
+            );
+        }
+        out
     }
 
     fn examples(&self) -> Vec<(String, String, Value)> {
@@ -143,51 +149,59 @@ impl Component for DpcNetwork {
     }
 
     fn validate(&self, inst: &Instance, _iface: &Interface, issues: &mut Vec<Issue>) {
-        if let Some(net) = inst.get("/network")
-            && let Err(e) = crate::trace::check(net)
+        if let Some(m) = inst.get("/morphology")
+            && let Err(e) = crate::morphology::check_morphology(m)
         {
-            issues.push(Issue::error("/network", e));
+            issues.push(Issue::error("/morphology", e));
+        }
+        if let Some(d) = inst.get("/dynamics")
+            && let Err(e) = crate::trace::resolve_network(d, inst.get("/morphology"))
+        {
+            issues.push(Issue::error("/dynamics", e));
         }
     }
 
     fn editors(&self) -> Vec<Editor> {
-        if cfg!(feature = "editor") {
-            vec![NETWORK_EDITOR]
-        } else {
-            Vec::new()
+        if !cfg!(feature = "editor") {
+            return Vec::new();
         }
+        let mut out = vec![MORPHOLOGY_EDITOR];
+        if self.trace {
+            out.push(DYNAMICS_EDITOR);
+        }
+        out
     }
 
     fn drawings(&self) -> Vec<(String, DrawFn)> {
         vec![(
-            "neuron".into(),
-            Arc::new(|net: &serde_json::Value| crate::drawing::neuron(net).map(|d| d.svg)),
+            "morphology".into(),
+            Arc::new(|v: &Value| crate::drawing::neuron(v).map(|d| d.svg)),
         )]
     }
 
     fn adaptors(&self) -> Vec<(String, String, Arc<dyn Adaptor>)> {
         let mut out: Vec<(String, String, Arc<dyn Adaptor>)> = vec![(
             "/views/schema".into(),
-            "/network".into(),
-            Arc::new(adaptor("dpc/neuron@1", NETWORK, KEYED_SVG, |net, _| {
-                neuron_drawing(net)
+            "/morphology".into(),
+            Arc::new(adaptor("dpc/neuron@1", MORPHOLOGY, KEYED_SVG, |m, _| {
+                neuron_drawing(m)
             })),
         )];
         if self.trace {
             out.push((
                 "/trace".into(),
-                "/network".into(),
+                "/dynamics".into(),
                 Arc::new(live_adaptor(
                     SIMULATE,
-                    NETWORK,
+                    DYNAMICS,
                     TRACE,
-                    |net, _| {
-                        let t = crate::trace::simulate_trace(net)
+                    |d, inst| {
+                        let t = crate::trace::simulate_dynamics(d, inst.get("/morphology"))
                             .map_err(|e| vec![Issue::error("", e)])?;
                         Ok(serde_json::to_value(t).expect("a trace serializes"))
                     },
-                    crate::trace::feedback,
-                    crate::trace::knobs,
+                    crate::trace::feedback_dynamics,
+                    crate::trace::knobs_dynamics,
                 )),
             ));
         }
@@ -220,14 +234,13 @@ pub fn explorer_package() -> gizmo_package::Package {
 #[cfg(test)]
 mod tests {
     use gizmo_package::{GizmoPackage, Instance};
-    use serde_json::Value;
+    use serde_json::{Value, json};
 
     fn player() -> gizmo_package::Package {
         gizmo_player::package::trace_player()
             .component(super::DpcNetwork::drawing_and_trace().with_examples())
     }
 
-    /// The somatic spikes the timeline marks.
     fn spikes(patch: Option<String>) -> usize {
         let v: Value = serde_json::from_str(&patch.unwrap()).unwrap();
         v["scene"]["marks"]
@@ -256,7 +269,6 @@ mod tests {
                 "dpc-coincidence2"
             ]
         );
-        // As the old dpc-svg engine had them: somatic spikes per figure.
         let fires = [
             ("dpc-sequence1", 2),
             ("dpc-sequence2", 2),
@@ -270,7 +282,6 @@ mod tests {
             let files = p.generate(&inst).unwrap().files;
             let page: Value = serde_json::from_slice(&files["instance.json"]).unwrap();
             assert_eq!(page["live"]["/trace"], super::SIMULATE, "{id}");
-            // The knobs it shows are the simulation's.
             let nav: Value = serde_json::from_slice(&files["views/nav/controls.json"]).unwrap();
             let shown: Vec<&str> = nav["items"]
                 .as_array()
@@ -311,26 +322,59 @@ mod tests {
         );
     }
 
-    /// A gizmo generating its drawing from a new network block gets a working one (the block's
-    /// start value), not an empty one the simulator rejects.
     #[test]
-    fn a_new_network_block_draws_and_simulates() {
+    fn morphology_and_dynamics_pair_together_and_new_inputs_simulate() {
         let p = player();
-        let spec = p.manifest().block("/network").unwrap().clone();
-        let net = spec.default.unwrap();
-        assert!(crate::drawing::neuron(&net).is_ok());
-        assert!(crate::trace::simulate_trace(&net).is_ok());
+        let mut inst = p.blank();
+        inst.set("/morphology", super::example_morphology()).unwrap();
+        inst.set("/dynamics", super::example_dynamics()).unwrap();
+        inst.set(
+            "/views/schema",
+            json!({ "adapted": { "by": "dpc/neuron@1", "from": "/morphology" } }),
+        )
+        .unwrap();
+        inst.set(
+            "/trace",
+            json!({ "adapted": { "by": "dpc/simulate@1", "from": "/dynamics" } }),
+        )
+        .unwrap();
+        // Add a new input in /morphology without touching /dynamics: it flows into /trace.
+        let mut morph = super::example_morphology();
+        morph["inputs"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "id": "syn_extra", "label": "e₁", "target": "soma", "y_frac": 0.5 }));
+        inst.set("/morphology", morph).unwrap();
+        let issues = p.validate(&inst);
+        assert!(issues.iter().all(|i| !i.is_error()), "{issues:?}");
+        let resolved = p.resolve(&inst).unwrap();
+        let channels = resolved.doc["trace"]["channels"].as_array().unwrap();
+        assert!(channels.iter().any(|c| c["id"] == "syn_extra"));
     }
 
     #[test]
-    fn a_broken_network_is_an_issue_at_it() {
+    fn broken_morphology_or_dynamics_reports_issue_at_its_block() {
         let p = player();
         let mut inst = p.example("dpc-sequence1").unwrap();
-        inst.set("/network/nodes", serde_json::json!(3)).unwrap();
+        inst.set("/dynamics/compartments", json!(3)).unwrap();
         assert!(
             p.validate(&inst)
                 .iter()
-                .any(|i| i.is_error() && i.at == "/network")
+                .any(|i| i.is_error() && i.at == "/dynamics")
+        );
+        let mut inst2 = p.example("dpc-sequence1").unwrap();
+        inst2.doc.as_object_mut().unwrap().remove("dynamics");
+        inst2
+            .set(
+                "/trace",
+                json!({ "time_unit": "ms", "t_min": 0.0, "t_max": 1.0, "times": [], "channels": [] }),
+            )
+            .unwrap();
+        inst2.set("/morphology", json!({ "compartments": [] })).unwrap();
+        assert!(
+            p.validate(&inst2)
+                .iter()
+                .any(|i| i.is_error() && i.at == "/morphology")
         );
     }
 }

@@ -1,0 +1,82 @@
+/* DPC Simulation dynamics editor (editors/dynamics/editor.js). */
+.dpc-d-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  font: 13px/1.4 system-ui, sans-serif;
+}
+
+.dpc-d-note {
+  font-size: 12px;
+  color: var(--ps-dim, #64748b);
+}
+
+.dpc-d-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.dpc-d-top label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ps-dim, #64748b);
+}
+
+.dpc-d-top input {
+  width: 80px;
+  font: inherit;
+  padding: 2px 6px;
+}
+
+.dpc-d-sec {
+  border: 1px solid var(--ps-bd, #cbd5e1);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.dpc-d-sec > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.dpc-d-table {
+  display: grid;
+  gap: 4px 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.dpc-d-th {
+  font-size: 11px;
+  color: var(--ps-dim, #64748b);
+}
+
+.dpc-d-table input,
+.dpc-d-table select {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  font: 12px/1.3 inherit;
+  padding: 2px 4px;
+}
+
+.dpc-d-add {
+  margin-top: 6px;
+}
+
+.dpc-d-issues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.dpc-d-issues li.err {
+  color: #dc2626;
+}
