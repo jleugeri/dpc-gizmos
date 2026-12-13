@@ -13,9 +13,9 @@ use std::sync::Arc;
 use gizmo_components::KEYED_SVG;
 #[cfg(feature = "package")]
 use gizmo_package::adaptor;
-use gizmo_package::{
-    Adaptor, Block, Component, DrawFn, Editor, Instance, Interface, Issue, live_adaptor,
-};
+#[cfg(feature = "package")]
+use gizmo_package::{Block, DrawFn, Instance, Interface};
+use gizmo_package::{Adaptor, Component, Editor, Issue, live_adaptor};
 use serde_json::Value;
 
 /// Neuron morphology block type.
@@ -48,6 +48,7 @@ const TRACE: &str = "player/trace@1";
 
 /// A DPC neuron + simulation as generators any gizmo can use.
 pub struct DpcNetwork {
+    #[cfg_attr(not(feature = "package"), allow(dead_code))]
     drawing: bool,
     trace: bool,
     examples: bool,
@@ -142,9 +143,9 @@ fn neuron_drawing(morph: &Value) -> Result<Value, Vec<Issue>> {
 }
 
 impl Component for DpcNetwork {
+    #[cfg(feature = "package")]
     fn blocks(&self) -> Vec<Block> {
         let mut out = Vec::new();
-        #[cfg(feature = "package")]
         if self.drawing {
             out.push(
                 Block::opaque("/morphology", MORPHOLOGY, "Neuron")
@@ -162,16 +163,16 @@ impl Component for DpcNetwork {
         out
     }
 
+    #[cfg(feature = "package")]
     fn examples(&self) -> Vec<(String, String, Value)> {
-        #[cfg(feature = "package")]
         if self.examples {
             return examples();
         }
         Vec::new()
     }
 
+    #[cfg(feature = "package")]
     fn validate(&self, inst: &Instance, _iface: &Interface, issues: &mut Vec<Issue>) {
-        #[cfg(feature = "package")]
         if self.drawing
             && let Some(m) = inst.get("/morphology")
             && let Err(e) = crate::morphology::check_morphology(m)
@@ -185,6 +186,7 @@ impl Component for DpcNetwork {
         }
     }
 
+    #[cfg(feature = "package")]
     fn editors(&self) -> Vec<Editor> {
         if !cfg!(feature = "editor") {
             return Vec::new();
@@ -199,8 +201,8 @@ impl Component for DpcNetwork {
         out
     }
 
+    #[cfg(feature = "package")]
     fn drawings(&self) -> Vec<(String, DrawFn)> {
-        #[cfg(feature = "package")]
         if self.drawing {
             return vec![(
                 "morphology".into(),
@@ -332,6 +334,8 @@ mod tests {
                 .collect();
             assert_eq!(shown, wanted, "{id}");
             let mut g = p.create(&Instance::from_doc(page)).unwrap();
+            let kf = std::str::from_utf8(&files["views/schema/keyframes.json"]).unwrap();
+            g.configure_view("schema", kf).unwrap();
             assert_eq!(
                 spikes(g.poll_view("activity", true)),
                 n,
