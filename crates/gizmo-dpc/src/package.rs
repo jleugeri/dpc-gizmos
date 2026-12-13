@@ -89,6 +89,7 @@ impl DpcNetwork {
 }
 
 /// Starter morphology (Sequence A -> B).
+#[cfg(feature = "package")]
 pub fn example_morphology() -> Value {
     crate::morphology::example_morphology()
 }
@@ -99,6 +100,7 @@ pub fn example_dynamics() -> Value {
 }
 
 /// The figures (dpc-gizmos' own instances): `(id, label, instance document)`.
+#[cfg(feature = "package")]
 pub fn examples() -> Vec<(String, String, Value)> {
     let doc = |s: &str| -> Value {
         let mut v: Value = serde_json::from_str(s).expect("an example instance");
@@ -142,6 +144,7 @@ fn neuron_drawing(morph: &Value) -> Result<Value, Vec<Issue>> {
 impl Component for DpcNetwork {
     fn blocks(&self) -> Vec<Block> {
         let mut out = Vec::new();
+        #[cfg(feature = "package")]
         if self.drawing {
             out.push(
                 Block::opaque("/morphology", MORPHOLOGY, "Neuron")
@@ -160,14 +163,15 @@ impl Component for DpcNetwork {
     }
 
     fn examples(&self) -> Vec<(String, String, Value)> {
+        #[cfg(feature = "package")]
         if self.examples {
-            examples()
-        } else {
-            Vec::new()
+            return examples();
         }
+        Vec::new()
     }
 
     fn validate(&self, inst: &Instance, _iface: &Interface, issues: &mut Vec<Issue>) {
+        #[cfg(feature = "package")]
         if self.drawing
             && let Some(m) = inst.get("/morphology")
             && let Err(e) = crate::morphology::check_morphology(m)
@@ -196,13 +200,14 @@ impl Component for DpcNetwork {
     }
 
     fn drawings(&self) -> Vec<(String, DrawFn)> {
-        if !self.drawing {
-            return Vec::new();
+        #[cfg(feature = "package")]
+        if self.drawing {
+            return vec![(
+                "morphology".into(),
+                Arc::new(|v: &Value| crate::drawing::neuron(v).map(|d| d.svg)),
+            )];
         }
-        vec![(
-            "morphology".into(),
-            Arc::new(|v: &Value| crate::drawing::neuron(v).map(|d| d.svg)),
-        )]
+        Vec::new()
     }
 
     fn adaptors(&self) -> Vec<(String, String, Arc<dyn Adaptor>)> {
