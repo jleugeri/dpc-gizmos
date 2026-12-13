@@ -364,18 +364,6 @@
     "scrub": true,
     "zoom": true,
     "edit_markers": false,
-    "reverse": false,
-    "channels": [
-      {
-        "id": "syn_a1",
-        "drag_edges": true,
-        "drag_trace": true
-      },
-      {
-        "id": "syn_a2",
-        "drag_edges": true,
-        "drag_trace": true
-      }
-    ]
+    "reverse": false
   }
 }
