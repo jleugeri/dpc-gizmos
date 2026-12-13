@@ -9,9 +9,12 @@
 
 use std::sync::Arc;
 
+#[cfg(feature = "package")]
 use gizmo_components::KEYED_SVG;
+#[cfg(feature = "package")]
+use gizmo_package::adaptor;
 use gizmo_package::{
-    Adaptor, Block, Component, DrawFn, Editor, Instance, Interface, Issue, adaptor, live_adaptor,
+    Adaptor, Block, Component, DrawFn, Editor, Instance, Interface, Issue, live_adaptor,
 };
 use serde_json::Value;
 
@@ -45,6 +48,7 @@ const TRACE: &str = "player/trace@1";
 
 /// A DPC neuron + simulation as generators any gizmo can use.
 pub struct DpcNetwork {
+    drawing: bool,
     trace: bool,
     examples: bool,
 }
@@ -53,6 +57,7 @@ impl DpcNetwork {
     /// The neuron drawing only (a gizmo without a trace).
     pub fn drawing() -> Self {
         Self {
+            drawing: true,
             trace: false,
             examples: false,
         }
@@ -61,6 +66,16 @@ impl DpcNetwork {
     /// Both the neuron drawing and the simulated trace (trace player).
     pub fn drawing_and_trace() -> Self {
         Self {
+            drawing: true,
+            trace: true,
+            examples: false,
+        }
+    }
+
+    /// Live trace simulation only, for published runtime modules (`export!(..., runtime)`).
+    pub fn trace_only() -> Self {
+        Self {
+            drawing: false,
             trace: true,
             examples: false,
         }
@@ -117,6 +132,7 @@ pub fn examples() -> Vec<(String, String, Value)> {
     .collect()
 }
 
+#[cfg(feature = "package")]
 fn neuron_drawing(morph: &Value) -> Result<Value, Vec<Issue>> {
     crate::drawing::neuron(morph)
         .map(crate::drawing::Neuron::keyed_svg)
@@ -125,11 +141,14 @@ fn neuron_drawing(morph: &Value) -> Result<Value, Vec<Issue>> {
 
 impl Component for DpcNetwork {
     fn blocks(&self) -> Vec<Block> {
-        let mut out = vec![
-            Block::opaque("/morphology", MORPHOLOGY, "Neuron")
-                .optional()
-                .default_value(example_morphology()),
-        ];
+        let mut out = Vec::new();
+        if self.drawing {
+            out.push(
+                Block::opaque("/morphology", MORPHOLOGY, "Neuron")
+                    .optional()
+                    .default_value(example_morphology()),
+            );
+        }
         if self.trace {
             out.push(
                 Block::opaque("/dynamics", DYNAMICS, "Simulation")
@@ -149,7 +168,8 @@ impl Component for DpcNetwork {
     }
 
     fn validate(&self, inst: &Instance, _iface: &Interface, issues: &mut Vec<Issue>) {
-        if let Some(m) = inst.get("/morphology")
+        if self.drawing
+            && let Some(m) = inst.get("/morphology")
             && let Err(e) = crate::morphology::check_morphology(m)
         {
             issues.push(Issue::error("/morphology", e));
@@ -165,7 +185,10 @@ impl Component for DpcNetwork {
         if !cfg!(feature = "editor") {
             return Vec::new();
         }
-        let mut out = vec![MORPHOLOGY_EDITOR];
+        let mut out = Vec::new();
+        if self.drawing {
+            out.push(MORPHOLOGY_EDITOR);
+        }
         if self.trace {
             out.push(DYNAMICS_EDITOR);
         }
@@ -173,6 +196,9 @@ impl Component for DpcNetwork {
     }
 
     fn drawings(&self) -> Vec<(String, DrawFn)> {
+        if !self.drawing {
+            return Vec::new();
+        }
         vec![(
             "morphology".into(),
             Arc::new(|v: &Value| crate::drawing::neuron(v).map(|d| d.svg)),
@@ -180,13 +206,17 @@ impl Component for DpcNetwork {
     }
 
     fn adaptors(&self) -> Vec<(String, String, Arc<dyn Adaptor>)> {
-        let mut out: Vec<(String, String, Arc<dyn Adaptor>)> = vec![(
-            "/views/schema".into(),
-            "/morphology".into(),
-            Arc::new(adaptor("dpc/neuron@1", MORPHOLOGY, KEYED_SVG, |m, _| {
-                neuron_drawing(m)
-            })),
-        )];
+        let mut out: Vec<(String, String, Arc<dyn Adaptor>)> = Vec::new();
+        #[cfg(feature = "package")]
+        if self.drawing {
+            out.push((
+                "/views/schema".into(),
+                "/morphology".into(),
+                Arc::new(adaptor("dpc/neuron@1", MORPHOLOGY, KEYED_SVG, |m, _| {
+                    neuron_drawing(m)
+                })),
+            ));
+        }
         if self.trace {
             out.push((
                 "/trace".into(),

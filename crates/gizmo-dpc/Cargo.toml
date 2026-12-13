@@ -7,9 +7,11 @@ license.workspace = true
 [features]
 default = ["gpu"]
 gpu = ["gizmo-core/gpu", "dep:wgpu", "dep:bytemuck", "gizmo-package?/gpu"]
+# Minimal package parts for published runtime WASM modules (`trace_only`).
+package-runtime = ["dep:gizmo-package", "dep:gizmo-components"]
 # The gizmo parts: a network to generate from (`package::DpcNetwork`), and with `gpu`, the
 # explorer `dpc`.
-package = ["dep:gizmo-package", "dep:gizmo-components"]
+package = ["package-runtime", "gizmo-package/authoring", "gizmo-components/authoring"]
 # Offer the network editor (its files: `package.metadata.gizmo` below), for a Studio. Leave it off
 # in a published runtime module.
 editor = ["package"]

@@ -19,7 +19,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 gizmo-dpc = { path = "crates/gizmo-dpc", default-features = false, features = ["package"] }
-gizmo-package.workspace = true
+gizmo-package = { workspace = true, features = ["authoring"] }
 gizmo-player = { workspace = true, features = ["package"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -40,10 +40,10 @@ authors = ["Johannes Leugering"]
 # gizmos crates, by git (the URL gizmo-studio, which depends on gizmo-dpc, uses too). Working on
 # both side by side: patch them to a local checkout in .cargo/config.toml (gitignored).
 gizmo-cli = { git = "https://github.com/jleugeri/gizmos" }
-gizmo-components = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-components = { git = "https://github.com/jleugeri/gizmos", default-features = false }
 gizmo-core = { git = "https://github.com/jleugeri/gizmos", default-features = false }
 gizmo-keyframes = { git = "https://github.com/jleugeri/gizmos" }
-gizmo-package = { git = "https://github.com/jleugeri/gizmos" }
+gizmo-package = { git = "https://github.com/jleugeri/gizmos", default-features = false }
 gizmo-player = { git = "https://github.com/jleugeri/gizmos" }
 gizmo-timeline = { git = "https://github.com/jleugeri/gizmos" }
 bytemuck = { version = "1", features = ["derive"] }

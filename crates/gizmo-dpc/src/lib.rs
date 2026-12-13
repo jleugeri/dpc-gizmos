@@ -1,6 +1,6 @@
 pub mod drawing;
 pub mod morphology;
-#[cfg(feature = "package")]
+#[cfg(feature = "package-runtime")]
 pub mod package;
 mod sim;
 pub mod trace;
