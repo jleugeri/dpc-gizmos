@@ -2,15 +2,16 @@
   "gizmo": "trace-player@1.0.0",
   "caption": "Three-stage sequence detector (A \u2192 B \u2192 C): the chain of dendritic plateaus recognizes the sequence across time warps, but rejects reversed input.",
   "layout": {
-    "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
-    "views": {
-      "schema": {
-        "aspect_ratio": "220 / 380"
-      },
-      "activity": {
-        "aspect_ratio": "540 / 380"
-      }
-    }
+    "style": {
+      "display": "grid",
+      "gridTemplateColumns": "minmax(175px, 220fr) minmax(280px, 540fr)",
+      "gap": "14px",
+      "alignItems": "center"
+    },
+    "children": [
+      { "view": "schema", "style": { "aspectRatio": "220 / 380" } },
+      { "view": "activity", "style": { "aspectRatio": "540 / 380" } }
+    ]
   },
   "dynamics": {
     "sim_duration_ms": 500.0,

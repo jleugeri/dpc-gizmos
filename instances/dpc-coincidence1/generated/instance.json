@@ -2,15 +2,16 @@
   "gizmo": "trace-player@1.0.0",
   "caption": "Point-neuron coincidence detector: the soma fires only when a₁ and a₂ arrive within one PSP window. Drag an input lane to shift its spikes.",
   "layout": {
-    "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
-    "views": {
-      "schema": {
-        "aspect_ratio": "220 / 182"
-      },
-      "activity": {
-        "aspect_ratio": "540 / 182"
-      }
-    }
+    "style": {
+      "display": "grid",
+      "gridTemplateColumns": "minmax(175px, 220fr) minmax(280px, 540fr)",
+      "gap": "14px",
+      "alignItems": "center"
+    },
+    "children": [
+      { "view": "schema", "style": { "aspectRatio": "220 / 182" } },
+      { "view": "activity", "style": { "aspectRatio": "540 / 182" } }
+    ]
   },
   "dynamics": {
     "sim_duration_ms": 500.0,

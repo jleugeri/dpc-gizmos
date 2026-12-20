@@ -2,15 +2,16 @@
   "gizmo": "trace-player@1.0.0",
   "caption": "Two-stage gating (A → B): the soma fires only when (b₁, b₂) coincide while segment A is in a plateau state. Reversing the order silences the output.",
   "layout": {
-    "columns": "minmax(175px, 220fr) minmax(280px, 540fr)",
-    "views": {
-      "schema": {
-        "aspect_ratio": "220 / 281"
-      },
-      "activity": {
-        "aspect_ratio": "540 / 281"
-      }
-    }
+    "style": {
+      "display": "grid",
+      "gridTemplateColumns": "minmax(175px, 220fr) minmax(280px, 540fr)",
+      "gap": "14px",
+      "alignItems": "center"
+    },
+    "children": [
+      { "view": "schema", "style": { "aspectRatio": "220 / 281" } },
+      { "view": "activity", "style": { "aspectRatio": "540 / 281" } }
+    ]
   },
   "dynamics": {
     "sim_duration_ms": 500.0,
